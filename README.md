@@ -1,3 +1,54 @@
-# UroNext bladder diary
+# UroNext Bladder diary
 
-The bladder diary app in the UroNext series.
+A progressive web app for urology patients. They log drinks, urinations, leaks, bedtime and waking time for a few days, then share a PDF with their doctor. It works in the browser and installed on the Home Screen, online and offline, in English, German, Spanish, French, Catalan and Russian.
+
+**Diary entries never leave the device.** They are stored in the browser (IndexedDB) and the PDF is made there too. The [backend](https://github.com/alevon733/uronext-backend) is only used for push reminders and the doctor's contact details, and the app works without it.
+
+## Run it
+
+Needs Node 22.
+
+```sh
+npm install
+npm run dev          # http://localhost:3000, without offline support
+npm run build        # static site in out/, including the service worker
+npm start            # serves out/ on http://localhost:3000
+```
+
+Copy `.env.example` to `.env.local` to connect a backend. The values are built into the app, so build again after changing them.
+
+## Check it
+
+```sh
+npm run lint
+npm run typecheck
+npm test             # calculations, drinking plan, languages, reminders
+npm run e2e          # the exported app in a real browser (run npm run build first)
+```
+
+## Put it online
+
+Upload `out/` to any static host that serves HTTPS. Serve `/diary` from `diary.html`, and don't let the host cache `/sw.js`, or patients get updates late.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/theme.ts` | The brand colors, in one place. After a change, run `node scripts/make-icons.mjs` for the app icons |
+| `src/app/globals.css` | Fonts and all styles |
+| `src/i18n/` | One file per language. English is the source, and the compiler reports missing texts |
+| `src/lib/days.ts` | Diary days, 24-hour and night totals, gaps, averages |
+| `src/lib/plan.ts` | The drinking plan |
+| `src/lib/report.ts` | The PDF |
+| `src/lib/reminders.ts` | Reminder times and the calls to the backend |
+| `scripts/sw.template.js` | The service worker: offline storage and notifications |
+
+## How the numbers are calculated
+
+A diary day runs from waking up to waking up again. The first urination after waking counts towards the night before it, so it is left out of its own day and included in the previous one. A missing amount is never treated as zero: totals show "at least", and shares and averages leave that day out. Without a logged waking time a new day begins at 05:00, and the values that depend on the waking time stay blank. `tests/days.test.ts` has a three-day diary worked out by hand.
+
+## Fonts
+
+Inter and Literata, both under the SIL Open Font License (`public/fonts/*-LICENSE.txt`).
+
+The PDF uses static copies in `public/fonts/`, cut down to Latin and Cyrillic letters and the signs the report needs. `tests/report.test.ts` fails when a character is missing from them.

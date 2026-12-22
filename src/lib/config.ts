@@ -1,0 +1,5 @@
+/** Address of the UroNext backend. Without it the app works, minus reminders and the doctor's details. */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || null;
+
+/** Set NEXT_PUBLIC_DRINKING_PLAN=off to release the app without the drinking plan. */
+export const PLAN_ENABLED = process.env.NEXT_PUBLIC_DRINKING_PLAN !== "off";
