@@ -247,6 +247,7 @@ export const es: Dict = {
     testSend: "Enviar un recordatorio de prueba",
     testSet: "El recordatorio de prueba está programado para las {time}. Ya puede cerrar la aplicación. Puede llegar hasta un minuto más tarde.",
     testTomorrow: "El recordatorio de prueba está programado para mañana a las {time}.",
+    testPassed: "Las {time} ya han pasado. Elija una hora al menos un minuto más tarde y vuelva a tocar el botón.",
     testDue: "El recordatorio de prueba estaba programado para las {time}. Si no lo ha recibido, compruebe que las notificaciones de esta aplicación estén permitidas y que el modo «No molestar» esté desactivado.",
     remindersPrivacy: "Para enviar recordatorios, nuestro servidor guarda la dirección de notificaciones de su dispositivo, las horas, su idioma y su zona horaria. Nunca recibe las anotaciones de su diario.",
     diary: "Diario",

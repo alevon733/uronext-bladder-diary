@@ -5,8 +5,8 @@ import { deviceLang, translator, type Translator } from "@/i18n";
 import { API_URL } from "@/lib/config";
 import { buildDays, type DiaryDay } from "@/lib/days";
 import * as db from "@/lib/db";
-import { syncReminders } from "@/lib/reminders";
-import { dateOf, MINUTE } from "@/lib/time";
+import { reminderList, syncReminders } from "@/lib/reminders";
+import { dateOf, MINUTE, timeOf } from "@/lib/time";
 import { DEFAULT_SETTINGS, type Doctor, type Entry, type EntryDraft, type Settings } from "@/lib/types";
 
 interface Toast {
@@ -105,7 +105,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const ready = status === "ready";
   useEffect(() => {
     if (!ready || !lang || !API_URL) return;
-    if (settingsRef.current.reminderId) syncReminders(settingsRef.current, lang, dateOf(Date.now())).catch(() => {});
+    const sync = () => {
+      if (settingsRef.current.reminderId) syncReminders(settingsRef.current, lang, dateOf(Date.now())).catch(() => {});
+    };
+    // The server sends a reminder within seconds of its time. A new list just before that would cancel it.
+    const start = Date.now();
+    const due = reminderList(settingsRef.current, dateOf(start)).some((r) => r.time === timeOf(start));
+    const timer = setTimeout(sync, due ? MINUTE / 2 : 0);
     const controller = new AbortController();
     fetch(`${API_URL}/v1/doctor?lang=${lang}`, { signal: controller.signal })
       .then(async (response) => {
@@ -115,7 +121,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setDoctor(profile);
       })
       .catch(() => {});
-    return () => controller.abort();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [ready, lang]);
 
   const store = useMemo<Store>(() => {

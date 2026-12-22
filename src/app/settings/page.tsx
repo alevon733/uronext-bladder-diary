@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { fill, LANG_NAMES } from "@/i18n";
 import { Title } from "@/components/fit";
 import { Logo } from "@/components/icons";
@@ -176,25 +176,42 @@ function TestReminder() {
   const { tr, settings, now, today } = useStore();
   const { t } = tr;
   const setReminders = useReminders();
-  /** null until the time is changed. Until then it stays a few minutes ahead. */
+  const input = useRef<HTMLInputElement>(null);
+  /** null until the time is changed. */
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const time = picked ?? timeOf(now + 3 * MINUTE);
+  const inThreeMinutes = (from: number) => timeOf(from + 3 * MINUTE);
 
   const test = settings.testReminder;
-  const at = test && toMoment(test.date, test.time).at;
+  const at = test ? toMoment(test.date, test.time).at : 0;
+  const waiting = now < at + MINUTE;
+  // The field keeps the time of a test that is on its way. Otherwise it stays a few minutes ahead.
+  const own = !waiting && picked === test?.time ? null : picked;
+  const time = own ?? (test && waiting ? test.time : inThreeMinutes(now));
   const status = () => {
-    if (!test || !at || now > at + HOUR) return null;
-    if (now >= at + MINUTE) return fill(t.settings.testDue, { time: test.time });
+    if (!test || now > at + HOUR) return null;
+    // The text always belongs to the time in the field.
+    if (waiting && time !== test.time) return null;
+    if (!waiting) return fill(t.settings.testDue, { time: test.time });
     return fill(test.date > today ? t.settings.testTomorrow : t.settings.testSet, { time: test.time });
   };
 
   async function send(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    const clock = Date.now();
+    // What the field shows counts, even if the phone hasn't reported a change yet.
+    const shown = input.current?.value || time;
+    // A time the app suggested itself can be a little old by now. Then it suggests a new one.
+    const testReminder = nextTest(shown, clock) ?? (own === null ? nextTest(inThreeMinutes(clock), clock) : null);
+    if (!testReminder) {
+      setPicked(inThreeMinutes(clock));
+      return setError(fill(t.settings.testPassed, { time: shown }));
+    }
+    setPicked(testReminder.time);
     setBusy(true);
-    const problem = await setReminders({ testReminder: nextTest(time, Date.now()) });
+    const problem = await setReminders({ testReminder });
     setBusy(false);
     setError(problem);
     if (!problem) setPicked(null);
@@ -209,7 +226,16 @@ function TestReminder() {
       <div className="when">
         <label>
           {t.log.time}
-          <input type="time" required value={time} onChange={(e) => setPicked(e.target.value)} />
+          <input
+            ref={input}
+            type="time"
+            required
+            value={time}
+            onChange={(e) => {
+              setPicked(e.target.value);
+              setError(null);
+            }}
+          />
         </label>
       </div>
       <button className="button outline compact" disabled={busy}>
