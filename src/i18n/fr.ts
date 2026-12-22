@@ -260,6 +260,7 @@ export const fr: Dict = {
     test: "Tester les rappels",
     testText: "Vérifiez que les rappels arrivent sur cet appareil. Vous en recevrez un seul, à l’heure choisie.",
     testSend: "Envoyer un rappel de test",
+    testNew: "Envoyer un nouveau rappel",
     testSet: "Votre rappel de test est prévu à {time}. Vous pouvez maintenant fermer l’application. Il peut arriver avec une minute de retard.",
     testTomorrow: "Votre rappel de test est prévu demain à {time}.",
     testPassed: "{time} est déjà passé. Choisissez une heure située au moins une minute plus tard, puis touchez de nouveau le bouton.",

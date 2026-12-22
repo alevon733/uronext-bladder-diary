@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { fill, LANG_NAMES } from "@/i18n";
 import { Title } from "@/components/fit";
-import { Logo } from "@/components/icons";
+import { Icon, Logo } from "@/components/icons";
 import { useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 import { ConfirmDialog } from "@/components/ui";
@@ -13,7 +13,7 @@ import { useReminders } from "@/components/useReminders";
 import { PLAN_ENABLED, RELEASE_DATE, VERSION } from "@/lib/config";
 import { nextTest, pushSupport, REMINDER_TIMES, syncReminders } from "@/lib/reminders";
 import { HOUR, MINUTE, timeOf, toMoment } from "@/lib/time";
-import { DEFAULT_SETTINGS, type ReminderSettings } from "@/lib/types";
+import { DEFAULT_SETTINGS, type ReminderSettings, type TestReminder as TestReminderSettings } from "@/lib/types";
 
 export default function Settings() {
   const { tr, settings, today, wipe } = useStore();
@@ -178,34 +178,29 @@ function TestReminder() {
   const { t } = tr;
   const setReminders = useReminders();
   const input = useRef<HTMLInputElement>(null);
-  /** null until the time is changed. */
+  /** null until the time is changed. Until then it stays a few minutes ahead. */
   const [picked, setPicked] = useState<string | null>(null);
+  /** The patient wants another test, although one is set or was sent just now. */
+  const [again, setAgain] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inThreeMinutes = (from: number) => timeOf(from + 3 * MINUTE);
+  const time = picked ?? inThreeMinutes(now);
 
   const test = settings.testReminder;
   const at = test ? toMoment(test.date, test.time).at : 0;
-  const waiting = now < at + MINUTE;
-  // The field keeps the time of a test that is on its way. Otherwise it stays a few minutes ahead.
-  const own = !waiting && picked === test?.time ? null : picked;
-  const time = own ?? (test && waiting ? test.time : inThreeMinutes(now));
-  const status = () => {
-    if (!test || now > at + HOUR) return null;
-    // The text always belongs to the time in the field.
-    if (waiting && time !== test.time) return null;
-    if (!waiting) return fill(t.settings.testDue, { time: test.time });
-    return fill(test.date > today ? t.settings.testTomorrow : t.settings.testSet, { time: test.time });
-  };
+  // Never beside the field, where the two times could be mixed up.
+  const last = test && now <= at + HOUR && !again ? test : null;
 
   async function send(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    if (last) return setAgain(true);
     const clock = Date.now();
     // What the field shows counts, even if the phone hasn't reported a change yet.
     const shown = input.current?.value || time;
     // A time the app suggested itself can be a little old by now. Then it suggests a new one.
-    const testReminder = nextTest(shown, clock) ?? (own === null ? nextTest(inThreeMinutes(clock), clock) : null);
+    const testReminder = nextTest(shown, clock) ?? (picked === null ? nextTest(inThreeMinutes(clock), clock) : null);
     if (!testReminder) {
       setPicked(inThreeMinutes(clock));
       return setError(fill(t.settings.testPassed, { time: shown }));
@@ -215,7 +210,24 @@ function TestReminder() {
     const problem = await setReminders({ testReminder });
     setBusy(false);
     setError(problem);
-    if (!problem) setPicked(null);
+    if (problem) return;
+    setPicked(null);
+    setAgain(false);
+  }
+
+  function message(test: TestReminderSettings) {
+    const text = now >= at + MINUTE ? t.settings.testDue : test.date > today ? t.settings.testTomorrow : t.settings.testSet;
+    const [before, after] = text.split("{time}");
+    return (
+      <>
+        <Icon name="info" />
+        <span>
+          {before}
+          <strong>{test.time}</strong>
+          {after}
+        </span>
+      </>
+    );
   }
 
   return (
@@ -224,25 +236,29 @@ function TestReminder() {
         <Title as="strong">{t.settings.test}</Title>
         <p className="small muted">{t.settings.testText}</p>
       </div>
-      <div className="when">
-        <label>
-          {t.log.time}
-          <input
-            ref={input}
-            type="time"
-            required
-            value={time}
-            onChange={(e) => {
-              setPicked(e.target.value);
-              setError(null);
-            }}
-          />
-        </label>
-      </div>
+      <p role="status" className="info">
+        {last && message(last)}
+      </p>
+      {!last && (
+        <div className="when">
+          <label>
+            {t.log.time}
+            <input
+              ref={input}
+              type="time"
+              required
+              value={time}
+              onChange={(e) => {
+                setPicked(e.target.value);
+                setError(null);
+              }}
+            />
+          </label>
+        </div>
+      )}
       <button className="button outline compact" disabled={busy}>
-        {t.settings.testSend}
+        {last ? t.settings.testNew : t.settings.testSend}
       </button>
-      <p role="status">{!error && status()}</p>
       {error && (
         <p role="alert" className="error">
           {error}

@@ -260,6 +260,7 @@ export const ca: Dict = {
     test: "Provar els recordatoris",
     testText: "Comproveu si els recordatoris arriben a aquest dispositiu. En rebreu un de sol, a l’hora que trieu.",
     testSend: "Enviar un recordatori de prova",
+    testNew: "Enviar un recordatori nou",
     testSet: "El recordatori de prova està programat per a les {time}. Ja podeu tancar l’aplicació. Pot arribar fins a un minut més tard.",
     testTomorrow: "El recordatori de prova està programat per a demà a les {time}.",
     testPassed: "Les {time} ja han passat. Trieu una hora almenys un minut més tard i torneu a tocar el botó.",

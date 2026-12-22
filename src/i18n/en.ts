@@ -283,6 +283,7 @@ export const en = {
     test: "Test reminder",
     testText: "See if reminders arrive on this device. You get one, at the time you choose.",
     testSend: "Send a test reminder",
+    testNew: "Send a new reminder",
     testSet: "Your test reminder is set for {time}. You can close the app now. It may arrive up to a minute late.",
     testTomorrow: "Your test reminder is set for tomorrow at {time}.",
     testPassed: "{time} has already passed. Choose a time at least a minute from now, then tap the button again.",

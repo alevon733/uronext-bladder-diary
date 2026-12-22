@@ -260,6 +260,7 @@ export const es: Dict = {
     test: "Probar los recordatorios",
     testText: "Compruebe si los recordatorios llegan a este dispositivo. Recibirá uno solo, a la hora que elija.",
     testSend: "Enviar un recordatorio de prueba",
+    testNew: "Enviar un nuevo recordatorio",
     testSet: "El recordatorio de prueba está programado para las {time}. Ya puede cerrar la aplicación. Puede llegar hasta un minuto más tarde.",
     testTomorrow: "El recordatorio de prueba está programado para mañana a las {time}.",
     testPassed: "Las {time} ya han pasado. Elija una hora al menos un minuto más tarde y vuelva a tocar el botón.",

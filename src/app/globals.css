@@ -226,6 +226,7 @@ body:has(.update) .screen.with-nav { padding-bottom: calc(10rem + env(safe-area-
 .setting .link { flex: none; }
 .test-reminder { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; padding: 1rem 0; border-block: 1px solid var(--color-line); }
 .test-reminder > p:empty { display: none; }
+.info { display: flex; gap: 0.625rem; }
 .steps { counter-reset: step; }
 .steps li { counter-increment: step; display: flex; gap: 0.75rem; }
 .steps li::before { content: counter(step) "."; font-weight: 700; }

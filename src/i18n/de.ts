@@ -260,6 +260,7 @@ export const de: Dict = {
     test: "Erinnerung testen",
     testText: "Prüfen Sie, ob Erinnerungen auf diesem Gerät ankommen. Sie erhalten eine einzige, zur gewählten Uhrzeit.",
     testSend: "Testerinnerung senden",
+    testNew: "Neue Erinnerung senden",
     testSet: "Ihre Testerinnerung ist für {time} Uhr eingestellt. Sie können die App jetzt schließen. Die Erinnerung kann bis zu einer Minute später kommen.",
     testTomorrow: "Ihre Testerinnerung ist für morgen um {time} Uhr eingestellt.",
     testPassed: "{time} Uhr ist schon vorbei. Wählen Sie eine Uhrzeit, die mindestens eine Minute in der Zukunft liegt, und tippen Sie noch einmal auf die Schaltfläche.",
