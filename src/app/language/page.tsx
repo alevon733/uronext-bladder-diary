@@ -19,7 +19,7 @@ export default function Language() {
   const icon = <Icon name="languages" size={30} />;
 
   return (
-    <main className="screen" lang={lang}>
+    <main className="screen first" lang={lang}>
       {!settings.welcomed && <Logo />}
       <div className="stack languages">
         {settings.welcomed ? (

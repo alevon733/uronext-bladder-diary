@@ -42,7 +42,7 @@ export function Icon({ name, size = 24, fill = "none", color = "currentColor" }:
 export const DROP_PATH = PATHS.void;
 
 /** The day ring: a drop inside a 24-hour ring, with the night marked. */
-export function Logo({ size = 56, onGold = false }: { size?: number; onGold?: boolean }) {
+export function Logo({ size = 84, onGold = false }: { size?: number; onGold?: boolean }) {
   const mark = onGold ? colors.primary : colors.gold;
   return (
     <svg className="logo" role="img" aria-label="UroNext" width={size} height={size} viewBox="0 0 100 100" style={{ flex: "none", display: "block" }}>

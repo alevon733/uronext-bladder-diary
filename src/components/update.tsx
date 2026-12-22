@@ -46,6 +46,8 @@ export function useUpdate() {
     if (!waiting) return reload();
     navigator.serviceWorker.addEventListener("controllerchange", reload, { once: true });
     waiting.postMessage("update");
+    // Chrome sometimes keeps the old version while it still counts as busy. A reload ends that.
+    setTimeout(reload, 1500);
   }, []);
 
   return { ready, apply };

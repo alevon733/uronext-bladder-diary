@@ -42,7 +42,7 @@ export default function Setup() {
 
   const back = running ? "/settings" : settings.diary ? "/" : "/welcome";
   return (
-    <main className="screen">
+    <main className="screen first">
       <TitleBar title={running ? t.setup.changeTitle : t.setup.title} back={back} />
       <form onSubmit={save} style={{ display: "contents" }}>
         <section className="card" style={{ textAlign: "center" }}>

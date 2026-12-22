@@ -57,7 +57,7 @@ export default function Settings() {
       {!installed && (
         <section className="card dark stack">
           <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-            <Logo onGold />
+            <Logo size={60} onGold />
             <Title as="strong" className="big" style={{ fontSize: "1.25rem" }}>
               {t.settings.installTitle}
             </Title>

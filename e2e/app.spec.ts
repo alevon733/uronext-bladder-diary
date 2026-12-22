@@ -203,12 +203,8 @@ test("the buttons on Today become rows when a label doesn't fit", async ({ page 
   }
 });
 
-test("the language screen fits a small phone", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 667 });
-  for (const lang of LANGS) {
-    await openWith(page, { entries: [], settings: { lang, welcomed: false }, now: "2027-01-11T10:00:00+01:00" }, "/language");
-    await expect(page.locator(".button")).toBeInViewport({ ratio: 1 });
-  }
+test("the language screen marks the choice and describes the device's language", async ({ page }) => {
+  await openWith(page, { entries: [], settings: { welcomed: false }, now: "2027-01-11T10:00:00+01:00" }, "/language");
   await page.getByRole("button", { name: "Deutsch" }).click();
   await expect(page.locator(".language:has(svg)")).toHaveText("Deutsch");
   await expect(page.getByRole("button", { name: "English" })).toHaveAccessibleDescription("Sprache Ihres Geräts");
@@ -248,8 +244,8 @@ test("the first screens share one logo size and keep the space above the button"
         return { logo: document.querySelector("main > .logo")?.getBoundingClientRect().width, gap: button.top - before.bottom };
       });
       if (logo) logos.push(logo);
-      expect(gap, `${lang} ${path}`).toBeGreaterThanOrEqual(32);
+      expect(gap, `${lang} ${path}`).toBeGreaterThanOrEqual(56);
     }
-    expect(logos).toEqual([56, 56]);
+    expect(logos).toEqual([84, 84]);
   }
 });

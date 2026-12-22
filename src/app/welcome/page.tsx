@@ -13,11 +13,11 @@ export default function Welcome() {
   const { ios, installed, install } = useInstall();
 
   return (
-    <main className="screen">
+    <main className="screen first">
       <Logo />
       <header>
         <Title>{t.welcome.title}</Title>
-        <p className="muted" style={{ marginTop: "0.25rem" }}>
+        <p className="muted">
           {t.welcome.intro}
         </p>
       </header>
