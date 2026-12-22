@@ -43,7 +43,7 @@ const waiting = (page: Page) => page.evaluate(async () => !!(await navigator.ser
 test("the Update button brings the new version and keeps the diary", async ({ page, site }) => {
   await openWith(page, diary, "/settings");
   await stored(page);
-  await expect(shown(page)).toHaveText(new RegExp(`^Version ${version} \\(build \\d+\\), \\d+ \\w+ \\d{4}$`));
+  await expect(shown(page)).toHaveText(new RegExp(`^Version ${version} \\(build [0-9a-f]{6}\\), \\d{4}-\\d{2}-\\d{2}$`));
   await expect(notice(page)).toHaveCount(0);
 
   site.release();

@@ -240,7 +240,8 @@ export const ru: Dict = {
 
   settings: {
     title: "Настройки",
-    version: "Версия {version} (сборка {build}), {date}",
+    version: "Версия {version}",
+    build: "сборка {build}",
     installTitle: "Добавьте дневник на главный экран",
     installText: "На iPhone напоминания работают, только если приложение находится на экране «Домой». Записи там тоже сохраннее, чем в браузере.",
     installHow: "Показать, как это сделать",

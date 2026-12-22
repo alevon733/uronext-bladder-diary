@@ -20,9 +20,8 @@ jobs:
           git fetch --depth 1 origin "$GITHUB_BASE_REF"
           old=$(git show FETCH_HEAD:package.json)
           if ! git diff --quiet FETCH_HEAD HEAD -- src public scripts package-lock.json &&
-            { [ "$(jq -r .version <<<"$old")" = "$(jq -r .version package.json)" ] ||
-              [ "$(jq .buildNumber package.json)" -le "$(jq '.buildNumber // 0' <<<"$old")" ]; }; then
-            echo "::error::Raise version, buildNumber and releaseDate in package.json, see Releasing in the README."
+            [ "$(printf '%s\n' "$(jq -r .version <<<"$old")" "$(jq -r .version package.json)" | sort -rV | tail -1)" = "$(jq -r .version package.json)" ]; then
+            echo "::error::Raise version and releaseDate in package.json, see Releasing in the README."
             exit 1
           fi
       - run: npm ci

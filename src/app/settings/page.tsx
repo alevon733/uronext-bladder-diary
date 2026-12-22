@@ -166,7 +166,10 @@ export default function Settings() {
       <DoctorCard />
       <p className="version">
         <Icon name="code" size={18} />
-        <span>{fill(t.settings.version, { version: VERSION, build: BUILD, date: tr.fullDate(RELEASE_DATE) })}</span>
+        <span>
+          {fill(t.settings.version, { version: VERSION })}
+          {BUILD && ` (${fill(t.settings.build, { build: BUILD })})`}, {RELEASE_DATE}
+        </span>
       </p>
       <ConfirmDialog
         open={asking}

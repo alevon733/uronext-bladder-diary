@@ -240,7 +240,8 @@ export const es: Dict = {
 
   settings: {
     title: "Ajustes",
-    version: "Versión {version} (compilación {build}), {date}",
+    version: "Versión {version}",
+    build: "compilación {build}",
     installTitle: "Añada el diario a la pantalla de inicio",
     installText: "En el iPhone, los recordatorios solo funcionan si la aplicación está en la pantalla de inicio. Sus anotaciones también están más seguras allí que en el navegador.",
     installHow: "Ver cómo se hace",

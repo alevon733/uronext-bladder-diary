@@ -240,7 +240,8 @@ export const fr: Dict = {
 
   settings: {
     title: "Réglages",
-    version: "Version {version} (build {build}), {date}",
+    version: "Version {version}",
+    build: "build {build}",
     installTitle: "Ajoutez le calendrier à l’écran d’accueil",
     installText: "Sur iPhone, les rappels ne fonctionnent que si l’application est sur l’écran d’accueil. Vos notes y sont aussi mieux protégées que dans le navigateur.",
     installHow: "Voir comment faire",
