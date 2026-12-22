@@ -17,6 +17,7 @@ test.describe("on iPhone", () => {
     const next = page.getByRole("button", { name: "Next" });
     await next.click();
     await expect(sheet(page)).toContainText("Add to Home Screen");
+    await expect(sheet(page)).toContainText("Already have the app?");
     await page.keyboard.press("Escape");
     await expect(sheet(page)).toBeHidden();
     await expect(next).toBeFocused();
@@ -82,6 +83,7 @@ test.describe("on Android", () => {
     // Installing can finish at once or take a while.
     for (const delay of [0, 1, 20, 500]) {
       await page.reload();
+      await expect(page.getByRole("button", { name: "Show me how" })).toBeVisible(); // The page listens for the event now
       await offer(page, "accepted", delay);
       await page.getByRole("button", { name: "Show me how" }).click();
       await page.getByRole("button", { name: "Tap to install" }).click();
@@ -95,11 +97,39 @@ test.describe("on Android", () => {
   });
 });
 
+test.describe("in the browser, with the app installed", () => {
+  const found = (page: Page) => page.getByRole("dialog", { name: DICTS.en.install.found });
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => Object.assign(navigator, { getInstalledRelatedApps: async () => [{ platform: "webapp" }] })),
+  );
+
+  test("the app is suggested once, and nothing asks to install it", async ({ page }) => {
+    await openWith(page, running);
+    await page.evaluate(() => sessionStorage.clear()); // As in a new tab
+    await page.reload();
+    await expect(found(page)).toContainText("on your home screen");
+    await expect(found(page)).toContainText("Your entries are already in the app.");
+    await found(page).getByRole("button", { name: "Continue in the browser" }).click();
+    await expect(found(page)).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Day 1 of 3" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Day 1 of 3" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Show me how" })).toBeHidden();
+    await page.getByRole("link", { name: "Settings" }).click();
+    await expect(page.getByRole("heading", { name: DICTS.en.install.found })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Show me how" })).toBeHidden();
+  });
+});
+
 test("the install dialog's description and pictures exist in every language", async ({ request }) => {
   for (const lang of LANGS) {
     const manifest = await (await request.get(`/manifest/${lang}.json`)).json();
     expect(manifest.description).toBe(DICTS[lang].description);
     expect(manifest.screenshots).toHaveLength(3);
+    // Browsers read three at most. The language's own manifest has to be among them.
+    expect(manifest.related_applications).toHaveLength(3);
+    expect(manifest.related_applications[0].url).toBe(`https://diary.uronext.app/manifest/${lang}.json`);
     for (const { src, sizes } of manifest.screenshots) {
       const png = await (await request.get(src)).body();
       expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);

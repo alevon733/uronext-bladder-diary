@@ -231,11 +231,16 @@ export const es: Dict = {
     done: "Aplicación instalada",
     look: "Busque {icon} en la pantalla de inicio",
     kept: "Sus anotaciones ya están en la aplicación.",
+    found: "La aplicación ya está instalada",
+    foundOpen: "Abra {icon} en la pantalla de inicio en lugar de usar el navegador.",
+    foundOpenComputer: "Abra {icon} entre las aplicaciones de este ordenador en lugar de usar el navegador.",
+    foundMenu: "O toque {dots} en el navegador y elija la línea con «{name}».",
+    already: "¿Ya tiene la aplicación? Abra {icon} en la pantalla de inicio.",
   },
 
   settings: {
     title: "Ajustes",
-    version: "Versión {version}, {date}",
+    version: "Versión {version} (compilación {build}), {date}",
     installTitle: "Añada el diario a la pantalla de inicio",
     installText: "En el iPhone, los recordatorios solo funcionan si la aplicación está en la pantalla de inicio. Sus anotaciones también están más seguras allí que en el navegador.",
     installHow: "Ver cómo se hace",

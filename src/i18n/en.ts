@@ -254,11 +254,16 @@ export const en = {
     done: "App installed",
     look: "Look for {icon} on your home screen",
     kept: "Your entries are already in the app.",
+    found: "The app is already installed",
+    foundOpen: "Open {icon} on your home screen instead of using the browser.",
+    foundOpenComputer: "Open {icon} from the apps on this computer instead of using the browser.",
+    foundMenu: "Or tap {dots} in the browser and choose the line with “{name}”.",
+    already: "Already have the app? Open {icon} on your Home Screen.",
   },
 
   settings: {
     title: "Settings",
-    version: "Version {version}, {date}",
+    version: "Version {version} (build {build}), {date}",
     installTitle: "Add the diary to your Home Screen",
     installText: "On iPhone, reminders only work once the app is on your Home Screen. Your entries are also safer there than in a browser tab.",
     installHow: "Show me how",

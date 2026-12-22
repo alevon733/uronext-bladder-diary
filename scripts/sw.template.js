@@ -54,6 +54,15 @@ async function pushState() {
   return response ? response.json() : null;
 }
 
+const NOTIFICATION = {
+  en: "Notification",
+  de: "Mitteilung",
+  es: "Notificación",
+  fr: "Notification",
+  ca: "Notificació",
+  ru: "Уведомление",
+};
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -62,8 +71,8 @@ self.addEventListener("push", (event) => {
     // Show a notification anyway: browsers withdraw the permission otherwise.
   }
   event.waitUntil(
-    // iPhones always add "from Bladder Diary" (the name under the icon) below the title, so the title is another name.
-    self.registration.showNotification("UroNext", {
+    // iPhones add "from Bladder Diary" (the name under the icon) below the title.
+    self.registration.showNotification(NOTIFICATION[data.lang] ?? NOTIFICATION.en, {
       body: data.title,
       lang: data.lang,
       icon: "/icons/icon-192.png",

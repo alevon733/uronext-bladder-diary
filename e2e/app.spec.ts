@@ -173,10 +173,16 @@ for (const lang of LANGS) {
   });
 }
 
-test("a word too wide for its title runs as one line", async ({ page }) => {
+test("a word too wide for its title makes it smaller, then runs as one line", async ({ page }) => {
   const russian = { ...finished, settings: { ...finished.settings, lang: "ru" as const } };
   await page.setViewportSize({ width: 320, height: 700 });
   await openWith(page, russian, "/log/urination");
+  const size = () => page.locator("h1 span").last().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  await expect.poll(size).toBeLessThan(26);
+  expect(await size()).toBeGreaterThan(20);
+  await expect(page.locator("h1 .title-line")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 260, height: 700 });
   // The name is read once, although the running line shows it twice.
   const title = page.getByRole("heading", { level: 1, name: "Мочеиспускание", exact: true });
   const line = title.getByRole("button");
@@ -251,7 +257,7 @@ test("the first screens share one logo size and keep the space above the button"
   }
 });
 
-test("a reminder shows the name as its title and the text below", async ({ page, context }) => {
+test("a reminder has a title and the text below", async ({ page, context }) => {
   await page.goto("/language");
   await page.evaluate(() => navigator.serviceWorker.ready);
   const shown = await context.serviceWorkers()[0].evaluate(() => {
@@ -262,5 +268,5 @@ test("a reminder shows the name as its title and the text below", async ({ page,
     dispatchEvent(new PushEvent("push", { data: JSON.stringify({ title: "Zeit für Ihre Erinnerung", lang: "de", time: "14:25" }) }));
     return calls;
   });
-  expect(shown).toEqual([{ title: "UroNext", body: "Zeit für Ihre Erinnerung", lang: "de" }]);
+  expect(shown).toEqual([{ title: "Mitteilung", body: "Zeit für Ihre Erinnerung", lang: "de" }]);
 });

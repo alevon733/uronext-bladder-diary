@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Title } from "@/components/fit";
 import { Icon, Logo } from "@/components/icons";
-import { useInstall } from "@/components/install";
+import { AlreadyAdded, useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 
 export default function Welcome() {
@@ -24,6 +24,7 @@ export default function Welcome() {
         <p className="muted">
           {t.welcome.intro}
         </p>
+        <AlreadyAdded />
       </header>
       <ol className="stack" style={{ gap: "1.25rem" }}>
         {t.welcome.steps.map((step, i) => (

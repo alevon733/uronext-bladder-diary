@@ -1,4 +1,5 @@
 import { DICTS } from "@/i18n";
+import { SITE_URL } from "@/lib/config";
 import { LANGS } from "@/lib/types";
 import { colors } from "@/theme";
 
@@ -19,6 +20,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
     form_factor: "narrow",
     label,
   });
+  // Lets the page in the browser find out whether the app is installed (src/lib/install.ts). Android looks for the
+  // address of the manifest the app was installed with, and browsers read only the first three entries here.
+  const installed = [lang, ...LANGS.filter((l) => l !== lang)].slice(0, 3);
   return Response.json({
     id: "/", // The same app in every language
     lang,
@@ -35,6 +39,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    related_applications: installed.map((l) => ({ platform: "webapp", url: `${SITE_URL}/manifest/${l}.json`, id: `${SITE_URL}/` })),
     screenshots: [screenshot("today", nav.today), screenshot("urination", log.urinationTitle), screenshot("diary", nav.diary)],
   });
 }

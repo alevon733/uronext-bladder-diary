@@ -14,6 +14,8 @@ export const colors = {
   background: "#EFF2F7",
   surface: "#FFFFFF",
   muted: "#4A5872",
+  /** The faintest text that is still easy to read on the background. */
+  gray: "#646B78",
   line: "#C8D0DE",
   /** Borders of form fields, dark enough to be seen as a boundary (3:1). */
   field: "#6F7D93",
