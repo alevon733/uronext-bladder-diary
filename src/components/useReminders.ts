@@ -4,7 +4,7 @@ import { askPermission, pushSupport, reminderList, syncReminders } from "@/lib/r
 import type { Settings } from "@/lib/types";
 import { useStore } from "./store";
 
-type Patch = Partial<Pick<Settings, "reminders" | "plan">>;
+type Patch = Partial<Pick<Settings, "reminders" | "plan" | "testReminder">>;
 
 /**
  * Changes reminders on the server first and on the device after that, so a switch only shows

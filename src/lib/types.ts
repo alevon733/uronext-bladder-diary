@@ -67,6 +67,13 @@ export interface ReminderSettings {
   morning: boolean;
 }
 
+/** A single reminder, to see whether notifications arrive on this device. */
+export interface TestReminder {
+  /** Local date and time. */
+  date: string;
+  time: string;
+}
+
 export interface PlanSettings {
   on: boolean;
   totalMl: number;
@@ -85,6 +92,7 @@ export interface Settings {
   diary: DiaryConfig | null;
   reminders: ReminderSettings;
   plan: PlanSettings | null;
+  testReminder: TestReminder | null;
   planDismissed: boolean;
   installDismissed: boolean;
   report: { name: string; birthDate: string; lang: Lang | null };
@@ -98,6 +106,7 @@ export const DEFAULT_SETTINGS: Settings = {
   diary: null,
   reminders: { checkin: false, bedtime: false, morning: false },
   plan: null,
+  testReminder: null,
   planDismissed: false,
   installDismissed: false,
   report: { name: "", birthDate: "", lang: null },

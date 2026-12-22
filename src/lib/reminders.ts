@@ -1,6 +1,6 @@
 import { API_URL } from "./config";
-import { addDays } from "./time";
-import type { Lang, Settings } from "./types";
+import { addDays, dateOf, toMoment } from "./time";
+import type { Lang, Settings, TestReminder } from "./types";
 
 export const REMINDER_TIMES = { checkin: ["12:00", "18:00"], bedtime: ["22:30"], morning: ["08:00"] } as const;
 type DiaryReminder = keyof typeof REMINDER_TIMES;
@@ -16,9 +16,10 @@ export interface Reminder {
  * Diary reminders stop with the diary. The drinking plan runs until it is turned off.
  */
 export function reminderList(settings: Settings, today: string): Reminder[] {
-  const { diary, plan, reminders } = settings;
+  const { diary, plan, reminders, testReminder: test } = settings;
   const list: Reminder[] = plan?.on ? plan.times.map((time) => ({ time })) : [];
-  if (!diary) return list;
+  const single: Reminder[] = test && test.date >= today ? [{ time: test.time, from: test.date, until: test.date }] : [];
+  if (!diary) return [...list, ...single];
   const lastDay = addDays(diary.startDate, diary.days - 1);
   const add = (kind: DiaryReminder, from: string, until: string) => {
     if (!reminders[kind] || until < today) return;
@@ -27,7 +28,17 @@ export function reminderList(settings: Settings, today: string): Reminder[] {
   add("checkin", diary.startDate, lastDay);
   add("bedtime", diary.startDate, lastDay);
   add("morning", diary.startDate, addDays(lastDay, 1));
-  return list;
+  // At the time of another reminder, the server sends only one of the two.
+  return [...list, ...single];
+}
+
+/** Less than this ahead, a reminder might reach the server too late. */
+const TEST_LEAD_MS = 10_000;
+
+/** The next time the clock shows `time`: today, or tomorrow when that has passed. */
+export function nextTest(time: string, now: number): TestReminder {
+  const today = dateOf(now);
+  return { time, date: toMoment(today, time).at > now + TEST_LEAD_MS ? today : addDays(today, 1) };
 }
 
 /** Which page a tap on each reminder opens. Only this device knows. */

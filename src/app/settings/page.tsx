@@ -11,7 +11,8 @@ import { useStore } from "@/components/store";
 import { ConfirmDialog } from "@/components/ui";
 import { useReminders } from "@/components/useReminders";
 import { PLAN_ENABLED, RELEASE_DATE, VERSION } from "@/lib/config";
-import { pushSupport, REMINDER_TIMES, syncReminders } from "@/lib/reminders";
+import { nextTest, pushSupport, REMINDER_TIMES, syncReminders } from "@/lib/reminders";
+import { HOUR, MINUTE, timeOf, toMoment } from "@/lib/time";
 import { DEFAULT_SETTINGS, type ReminderSettings } from "@/lib/types";
 
 export default function Settings() {
@@ -107,7 +108,12 @@ export default function Settings() {
             {error}
           </p>
         )}
-        {support === "ok" && <p className="small muted">{t.settings.remindersPrivacy}</p>}
+        {support === "ok" && (
+          <>
+            <TestReminder />
+            <p className="small muted">{t.settings.remindersPrivacy}</p>
+          </>
+        )}
       </section>
       <section>
         <Title as="h2" className="serif" style={{ marginBottom: "0.5rem" }}>
@@ -162,6 +168,60 @@ export default function Settings() {
         onConfirm={() => void deleteEverything()}
       />
     </main>
+  );
+}
+
+/** Sends one reminder at a chosen time, to see whether notifications arrive on this device. */
+function TestReminder() {
+  const { tr, settings, now, today } = useStore();
+  const { t } = tr;
+  const setReminders = useReminders();
+  /** null until the time is changed. Until then it stays a few minutes ahead. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const time = picked ?? timeOf(now + 3 * MINUTE);
+
+  const test = settings.testReminder;
+  const at = test && toMoment(test.date, test.time).at;
+  const status = () => {
+    if (!test || !at || now > at + HOUR) return null;
+    if (now >= at + MINUTE) return fill(t.settings.testDue, { time: test.time });
+    return fill(test.date > today ? t.settings.testTomorrow : t.settings.testSet, { time: test.time });
+  };
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    const problem = await setReminders({ testReminder: nextTest(time, Date.now()) });
+    setBusy(false);
+    setError(problem);
+    if (!problem) setPicked(null);
+  }
+
+  return (
+    <form className="test-reminder" onSubmit={send}>
+      <div>
+        <Title as="strong">{t.settings.test}</Title>
+        <p className="small muted">{t.settings.testText}</p>
+      </div>
+      <div className="when">
+        <label>
+          {t.log.time}
+          <input type="time" required value={time} onChange={(e) => setPicked(e.target.value)} />
+        </label>
+      </div>
+      <button className="button outline compact" disabled={busy}>
+        {t.settings.testSend}
+      </button>
+      <p role="status">{!error && status()}</p>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+    </form>
   );
 }
 

@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type Settings } from "@/lib/types";
 import { sampleConfig } from "./helpers";
 
 vi.mock("@/lib/config", () => ({ API_URL: "https://api.test", PLAN_ENABLED: true }));
-const { reminderList, syncReminders } = await import("@/lib/reminders");
+const { nextTest, reminderList, syncReminders } = await import("@/lib/reminders");
 
 const plan = { on: true, totalMl: 1400, hoursBeforeBed: 3, latePercent: 20, wake: "07:00", bed: "23:00", times: ["07:30", "12:00"] };
 const settings: Settings = {
@@ -26,6 +26,26 @@ describe("reminder times", () => {
   it("keep the drinking plan going, without two reminders at the same time", () => {
     expect(reminderList({ ...settings, plan }, "2027-01-11").map((r) => r.time)).toEqual(["07:30", "12:00", "18:00", "08:00"]);
     expect(reminderList({ ...settings, plan }, "2027-02-01")).toEqual([{ time: "07:30" }, { time: "12:00" }]);
+  });
+});
+
+describe("test reminder", () => {
+  const testReminder = { date: "2027-01-11", time: "18:00" };
+  const single = { time: "18:00", from: "2027-01-11", until: "2027-01-11" };
+
+  it("is sent once, along with the other reminders", () => {
+    expect(reminderList({ ...DEFAULT_SETTINGS, testReminder }, "2027-01-11")).toEqual([single]);
+    const others = reminderList({ ...settings, plan }, "2027-01-11");
+    expect(reminderList({ ...settings, plan, testReminder }, "2027-01-11")).toEqual([...others, single]);
+    expect(reminderList({ ...DEFAULT_SETTINGS, testReminder }, "2027-01-12")).toEqual([]);
+  });
+
+  it("is due the next time the clock shows the chosen time", () => {
+    const at = (time: string) => new Date(`2027-01-11T${time}`).getTime();
+    expect(nextTest("23:58", at("23:55:00"))).toEqual({ date: "2027-01-11", time: "23:58" });
+    expect(nextTest("00:01", at("23:58:00"))).toEqual({ date: "2027-01-12", time: "00:01" });
+    expect(nextTest("14:32", at("14:32:20"))).toEqual({ date: "2027-01-12", time: "14:32" });
+    expect(nextTest("14:33", at("14:32:55"))).toEqual({ date: "2027-01-12", time: "14:33" });
   });
 });
 
