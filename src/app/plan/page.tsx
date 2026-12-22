@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
 import { fill } from "@/i18n";
+import { Title } from "@/components/fit";
 import { useStore } from "@/components/store";
 import { TitleBar } from "@/components/ui";
 import { useReminders } from "@/components/useReminders";
@@ -64,7 +65,7 @@ function Editor({ basis, saved }: { basis: PlanBasis | null; saved: PlanSettings
         <Stepper label={t.plan.percent} value={percent} shown={asPercent(percent / 100)} onChange={setPercent} {...PLAN_LIMITS.percent} />
       </section>
       <section className="stack" style={{ gap: "0.5rem" }}>
-        <h2>{plural(t.plan.reminders, plan.times.length, { ml: ml(plan.eachMl) })}</h2>
+        <Title as="h2">{plural(t.plan.reminders, plan.times.length, { ml: ml(plan.eachMl) })}</Title>
         <ul className="grid-3">
           {plan.times.map((time) => (
             <li key={time} className="time-chip">

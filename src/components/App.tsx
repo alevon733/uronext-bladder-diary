@@ -7,6 +7,7 @@ import { sleepingSince } from "@/lib/days";
 import { Icon, Logo, type IconName } from "./icons";
 import { InstallProvider } from "./install";
 import { StoreProvider, useStore } from "./store";
+import { useUpdate } from "./update";
 
 const NAV: { href: string; icon: IconName; label: "today" | "diary" | "share" | "settings" }[] = [
   { href: "/", icon: "today", label: "today" },
@@ -16,18 +17,27 @@ const NAV: { href: string; icon: IconName; label: "today" | "diary" | "share" | 
 ];
 
 export function App({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-  }, []);
   return (
     <StoreProvider>
+      <Names />
       <InstallProvider>
         <Gate>{children}</Gate>
         <Toast />
       </InstallProvider>
     </StoreProvider>
+  );
+}
+
+/** What browsers and phones call the app, in the patient's language. React puts these into the page's head. */
+function Names() {
+  const { lang, t } = useStore().tr;
+  return (
+    <>
+      <title>{`UroNext | ${t.appName}`}</title>
+      <meta name="application-name" content={t.appName} />
+      <meta name="apple-mobile-web-app-title" content={t.appName} />
+      <link rel="manifest" href={`/manifest/${lang}.json`} />
+    </>
   );
 }
 
@@ -37,6 +47,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   const path = usePathname().replace(/\/$/, "") || "/";
   const router = useRouter();
   const { t } = tr;
+  const update = useUpdate();
 
   let next: string | null = null;
   if (status === "ready") {
@@ -52,8 +63,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = tr.lang;
-    document.title = `${t.appName} · UroNext`;
-  }, [tr.lang, t.appName]);
+  }, [tr.lang]);
 
   if (status === "blocked") {
     return (
@@ -77,18 +87,29 @@ function Gate({ children }: { children: React.ReactNode }) {
     <>
       {children}
       {showNav && (
-        <nav className="nav" aria-label={t.nav.label}>
-          <ul>
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} aria-current={item.href === path ? "page" : undefined}>
-                  <Icon name={item.icon} />
-                  {t.nav[item.label]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="bottom">
+          {/* Only on the main screens, so that updating never interrupts an entry. */}
+          <div role="status">
+            {update.ready && (
+              <div className="update">
+                <span>{t.update.ready}</span>
+                <button onClick={update.apply}>{t.update.apply}</button>
+              </div>
+            )}
+          </div>
+          <nav aria-label={t.nav.label}>
+            <ul>
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={item.href === path ? "page" : undefined}>
+                    <Icon name={item.icon} />
+                    {t.nav[item.label]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       )}
     </>
   );

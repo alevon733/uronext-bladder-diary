@@ -16,12 +16,20 @@ async function store(cache, url) {
   await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
 }
 
-// No skipWaiting: an open screen keeps the version it started with, and the next start gets the new one.
+// An open screen keeps the version it started with. The new one waits for the next start, or for the Update button.
+self.addEventListener("message", (event) => {
+  if (event.data === "update") self.skipWaiting();
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("uronext-app-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => {
+        const older = keys.filter((k) => k.startsWith("uronext-app-") && k !== CACHE);
+        // The previous version stays, because another tab may still show it.
+        return Promise.all(older.slice(0, -1).map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim()),
   );
 });
@@ -38,7 +46,7 @@ async function respond(request, url) {
   const path = url.pathname.replace(/\/$/, "") || "/index";
   const find = (key) => cache.match(key, { ignoreVary: true });
   const stored = (await find(url.pathname)) ?? (request.mode === "navigate" ? await find(`${path}.html`) : undefined);
-  return stored ?? fetch(request);
+  return stored ?? (await caches.match(request, { ignoreVary: true })) ?? fetch(request);
 }
 
 async function pushState() {

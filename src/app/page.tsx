@@ -5,6 +5,7 @@ import { useState } from "react";
 import { fill } from "@/i18n";
 import { Dial } from "@/components/Dial";
 import { addLink, editLink, entryName, entryValue } from "@/components/entry-text";
+import { FitGrid, Title } from "@/components/fit";
 import { Icon } from "@/components/icons";
 import { useInstall } from "@/components/install";
 import { Night } from "@/components/Night";
@@ -37,7 +38,7 @@ function Waiting() {
     <main className="screen with-nav">
       <header>
         <p className="muted">{longDate(today)}</p>
-        <h1>{t.today.waitingTitle}</h1>
+        <Title>{t.today.waitingTitle}</Title>
       </header>
       <p>{t.today.waitingText}</p>
       <button
@@ -73,11 +74,11 @@ function Running() {
     <main className="screen with-nav">
       <header>
         <p className="muted">{tr.longDate(today)}</p>
-        <h1>{fill(t.today.day, { n: tr.n(day.number), total: tr.n(days.length) })}</h1>
+        <Title>{fill(t.today.day, { n: tr.n(day.number), total: tr.n(days.length) })}</Title>
       </header>
       {!day.wake && (
         <section className="card strong">
-          <h2>{t.today.wakeMissing}</h2>
+          <Title as="h2">{t.today.wakeMissing}</Title>
           <Link className="link" href={addLink("wake", day.date, "/")}>
             {t.today.wakeMissingAdd}
           </Link>
@@ -85,7 +86,7 @@ function Running() {
       )}
       <NightAmounts />
       <Dial day={day} lastBed={lastSleep?.type === "bed" ? lastSleep : (previous?.bed ?? null)} now={now} tr={tr} />
-      <div className="log-buttons">
+      <FitGrid className="log-buttons">
         <Link href="/log/urination" className="log-button void">
           <Icon name="void" size={28} />
           {t.today.urination}
@@ -102,7 +103,7 @@ function Running() {
           <Icon name="bed" size={28} />
           {t.today.bed}
         </button>
-      </div>
+      </FitGrid>
       {last && (
         <p className="row">
           <span>
@@ -135,7 +136,7 @@ function Finished() {
     <main className="screen with-nav">
       <header>
         <p className="muted">{tr.longDate(today)}</p>
-        <h1>{complete ? t.today.doneTitle : t.today.lastMorningTitle}</h1>
+        <Title>{complete ? t.today.doneTitle : t.today.lastMorningTitle}</Title>
       </header>
       <p>{complete ? t.today.doneText : last.nextWake ? t.today.lastMorningVoid : t.today.lastMorningWake}</p>
       {!last.nextWake && dateOf(now) === morning && (
@@ -186,7 +187,7 @@ function NightAmounts() {
   if (!open.length) return null;
   return (
     <section className="card strong">
-      <h2>{t.today.nightTitle}</h2>
+      <Title as="h2">{t.today.nightTitle}</Title>
       <ul>
         {open.map((e) => (
           <li key={e.id} className="row">
@@ -207,7 +208,7 @@ function PlanCard() {
   if (!PLAN_ENABLED || settings.plan?.on || settings.planDismissed || !planBasis(days)) return null;
   return (
     <section className="card">
-      <h2>{t.today.planTitle}</h2>
+      <Title as="h2">{t.today.planTitle}</Title>
       <p style={{ margin: "0.25rem 0" }}>{t.today.planText}</p>
       <div className="row">
         <Link className="link" href="/plan">
@@ -232,7 +233,7 @@ function InstallCard() {
   if (installed || ios || settings.installDismissed || !entries.some((e) => e.type !== "wake")) return null;
   return (
     <section className="card">
-      <h2>{t.today.installTitle}</h2>
+      <Title as="h2">{t.today.installTitle}</Title>
       <p style={{ margin: "0.25rem 0" }}>{t.today.installText}</p>
       <div className="row">
         <button className="link" onClick={install}>

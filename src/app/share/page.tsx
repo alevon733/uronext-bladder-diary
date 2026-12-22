@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fill, LANG_NAMES, translator } from "@/i18n";
 import { addLink, editLink } from "@/components/entry-text";
+import { Title } from "@/components/fit";
 import { useStore } from "@/components/store";
 import { findGaps, type Gap } from "@/lib/days";
 import { makeReport } from "@/lib/report";
@@ -52,7 +53,7 @@ export default function Share() {
   if (!logged) {
     return (
       <main className="screen with-nav">
-        <h1>{t.share.title}</h1>
+        <Title>{t.share.title}</Title>
         <p>{t.share.empty}</p>
       </main>
     );
@@ -76,12 +77,12 @@ export default function Share() {
   return (
     <main className="screen with-nav">
       <header>
-        <h1>{t.share.title}</h1>
+        <Title>{t.share.title}</Title>
         <p className="muted">{t.share.intro}</p>
       </header>
-      <div style={{ display: "flex", gap: "1.125rem", alignItems: "center" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.125rem", alignItems: "center" }}>
         <Preview label={t.share.previewLabel} />
-        <div>
+        <div style={{ flex: 1, minWidth: "min-content" }}>
           <strong className="big" style={{ fontSize: "1.25rem" }}>
             {full === days.length ? plural(t.share.fullDays, full) : fill(t.share.ofDays, { n: n(full), total: n(days.length) })}
           </strong>
@@ -188,7 +189,7 @@ function Gaps({ gaps }: { gaps: Gap[] }) {
   };
   return (
     <section className="card strong">
-      <h2>{t.share.gapsTitle}</h2>
+      <Title as="h2">{t.share.gapsTitle}</Title>
       <p className="muted small">{t.share.gapsText}</p>
       <ul>
         {gaps.map(line).map(({ text, href }) => (

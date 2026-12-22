@@ -1,4 +1,4 @@
-// Draws the app icons from the day ring logo: `node scripts/make-icons.mjs`. Run it again when the brand colors change.
+// Draws the app icons and the preview image for shared links (og.png) from the day ring logo: `node scripts/make-icons.mjs`. Run it again when the brand colors change.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
@@ -33,3 +33,29 @@ await Promise.all([
   png(full(0.92), 180, "apple-touch-icon.png"),
   png(badge, 96, "badge-96.png"),
 ]);
+
+// Preview image: the logo with the name beside it, in the middle, because some apps crop the sides.
+const text = (words, size, fill) =>
+  sharp({
+    text: {
+      text: `<span foreground="${fill}">${words}</span>`,
+      font: `Literata Bold ${size}`,
+      fontfile: new URL("../public/fonts/Literata-Bold.ttf", import.meta.url).pathname,
+      rgba: true,
+    },
+  })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+const [name, app] = await Promise.all([text("UroNext", 116, "#FFFFFF"), text("Bladder Diary", 58, gold)]);
+const logo = 320;
+const gap = 40;
+const left = Math.round((1200 - logo - gap - Math.max(name.info.width, app.info.width)) / 2);
+const top = Math.round((630 - name.info.height - 36 - app.info.height) / 2);
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: blue } })
+  .composite([
+    { input: await sharp(Buffer.from(svg(mark("#FFFFFF", gold))), { density: 300 }).resize(logo, logo).png().toBuffer(), left, top: (630 - logo) / 2 },
+    { input: name.data, left: left + logo + gap, top },
+    { input: app.data, left: left + logo + gap, top: top + name.info.height + 36 },
+  ])
+  .png({ palette: true })
+  .toFile(new URL("../og.png", out).pathname);

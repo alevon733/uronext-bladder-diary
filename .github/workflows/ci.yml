@@ -14,6 +14,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: New version number for every change to the app
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth 1 origin "$GITHUB_BASE_REF"
+          if ! git diff --quiet FETCH_HEAD HEAD -- src public scripts package-lock.json &&
+            [ "$(git show FETCH_HEAD:package.json | jq -r .version)" = "$(jq -r .version package.json)" ]; then
+            echo "::error::Raise version and releaseDate in package.json, see Releasing in the README."
+            exit 1
+          fi
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck

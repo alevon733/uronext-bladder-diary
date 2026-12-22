@@ -7,10 +7,10 @@ const plural = (forms: Plural) => forms;
 
 /**
  * English is the source language. Every other file has the same keys, checked by the compiler.
- * {curly} parts are filled in by the app. "\u00ad" marks where a long word may break.
+ * {curly} parts are filled in by the app.
  */
 export const en = {
-  appName: "Bladder diary",
+  appName: "Bladder Diary",
   ml: "{n} ml",
   atLeast: "at least {value}",
   none: "–",
@@ -223,8 +223,14 @@ export const en = {
     gapAdd: "Add",
   },
 
+  update: {
+    ready: "New version available",
+    apply: "Update",
+  },
+
   settings: {
     title: "Settings",
+    version: "Version {version}, {date}",
     installTitle: "Add the diary to your Home Screen",
     installText: "On iPhone, reminders only work once the app is on your Home Screen. Your entries are also safer there than in a browser tab.",
     installHow: "Show me how",

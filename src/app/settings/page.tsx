@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { fill, LANG_NAMES } from "@/i18n";
+import { Title } from "@/components/fit";
 import { Logo } from "@/components/icons";
 import { useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 import { ConfirmDialog } from "@/components/ui";
 import { useReminders } from "@/components/useReminders";
-import { PLAN_ENABLED } from "@/lib/config";
+import { PLAN_ENABLED, RELEASE_DATE, VERSION } from "@/lib/config";
 import { pushSupport, REMINDER_TIMES, syncReminders } from "@/lib/reminders";
 import { DEFAULT_SETTINGS, type ReminderSettings } from "@/lib/types";
 
@@ -52,14 +53,14 @@ export default function Settings() {
 
   return (
     <main className="screen with-nav">
-      <h1>{t.settings.title}</h1>
+      <Title>{t.settings.title}</Title>
       {!installed && (
         <section className="card dark stack">
           <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
             <Logo size={60} onGold />
-            <strong className="big" style={{ fontSize: "1.25rem" }}>
+            <Title as="strong" className="big" style={{ fontSize: "1.25rem" }}>
               {t.settings.installTitle}
-            </strong>
+            </Title>
           </div>
           <p>{t.settings.installText}</p>
           <button className="button gold compact" onClick={install}>
@@ -68,9 +69,9 @@ export default function Settings() {
         </section>
       )}
       <section>
-        <h2 className="serif" style={{ marginBottom: "0.5rem" }}>
+        <Title as="h2" className="serif" style={{ marginBottom: "0.5rem" }}>
           {t.settings.reminders}
-        </h2>
+        </Title>
         {support !== "ok" && <p style={{ marginBottom: "0.75rem" }}>{t.settings[support]}</p>}
         {PLAN_ENABLED && (
           <div className="setting">
@@ -109,9 +110,9 @@ export default function Settings() {
         {support === "ok" && <p className="small muted">{t.settings.remindersPrivacy}</p>}
       </section>
       <section>
-        <h2 className="serif" style={{ marginBottom: "0.5rem" }}>
+        <Title as="h2" className="serif" style={{ marginBottom: "0.5rem" }}>
           {t.settings.diary}
-        </h2>
+        </Title>
         <div className="setting">
           <span>
             <strong>{t.settings.language}</strong>
@@ -149,6 +150,9 @@ export default function Settings() {
         )}
       </section>
       <DoctorCard />
+      <p className="small muted" style={{ textAlign: "center" }}>
+        {fill(t.settings.version, { version: VERSION, date: tr.fullDate(RELEASE_DATE) })}
+      </p>
       <ConfirmDialog
         open={asking}
         onClose={() => setAsking(false)}
@@ -171,7 +175,7 @@ function DoctorCard() {
   );
   return (
     <section className="card">
-      <h2 className="serif">{tr.t.settings.doctor}</h2>
+      <Title as="h2" className="serif">{tr.t.settings.doctor}</Title>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: "0.5rem" }}>
         <strong>{doctor.name}</strong>
         {doctor.speciality && <span className="muted">{doctor.speciality}</span>}
