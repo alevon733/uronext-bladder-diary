@@ -269,6 +269,7 @@ export const en = {
     testSend: "Send a test reminder",
     testSet: "Your test reminder is set for {time}. You can close the app now. It may arrive up to a minute late.",
     testTomorrow: "Your test reminder is set for tomorrow at {time}.",
+    testPassed: "{time} has already passed. Choose a time at least a minute from now, then tap the button again.",
     testDue: "Your test reminder was due at {time}. If you didn’t get it, check that notifications are allowed for this app and that your device isn’t set to “Do not disturb”.",
     remindersPrivacy: "To send reminders, our server keeps your device’s notification address, the times, your language and your time zone. It never gets your diary entries.",
     diary: "Diary",

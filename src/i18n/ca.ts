@@ -247,6 +247,7 @@ export const ca: Dict = {
     testSend: "Enviar un recordatori de prova",
     testSet: "El recordatori de prova està programat per a les {time}. Ja podeu tancar l’aplicació. Pot arribar fins a un minut més tard.",
     testTomorrow: "El recordatori de prova està programat per a demà a les {time}.",
+    testPassed: "Les {time} ja han passat. Trieu una hora almenys un minut més tard i torneu a tocar el botó.",
     testDue: "El recordatori de prova estava programat per a les {time}. Si no l’heu rebut, comproveu que les notificacions d’aquesta aplicació estiguin permeses i que el mode «No molesteu» estigui desactivat.",
     remindersPrivacy: "Per enviar recordatoris, el nostre servidor desa l’adreça de notificacions del dispositiu, les hores, l’idioma i la zona horària. No rep mai les anotacions del diari.",
     diary: "Diari",

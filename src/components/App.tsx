@@ -93,7 +93,10 @@ function Gate({ children }: { children: React.ReactNode }) {
             {update.ready && (
               <div className="update">
                 <span>{t.update.ready}</span>
-                <button onClick={update.apply}>{t.update.apply}</button>
+                <button onClick={update.apply}>
+                  <Icon name="refresh" size={20} />
+                  {t.update.apply}
+                </button>
               </div>
             )}
           </div>

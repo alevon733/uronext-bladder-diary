@@ -1,5 +1,5 @@
 import { API_URL } from "./config";
-import { addDays, dateOf, toMoment } from "./time";
+import { addDays, dateOf, HOUR, toMoment } from "./time";
 import type { Lang, Settings, TestReminder } from "./types";
 
 export const REMINDER_TIMES = { checkin: ["12:00", "18:00"], bedtime: ["22:30"], morning: ["08:00"] } as const;
@@ -35,10 +35,15 @@ export function reminderList(settings: Settings, today: string): Reminder[] {
 /** Less than this ahead, a reminder might reach the server too late. */
 const TEST_LEAD_MS = 10_000;
 
-/** The next time the clock shows `time`: today, or tomorrow when that has passed. */
-export function nextTest(time: string, now: number): TestReminder {
+/**
+ * The next time the clock shows `time`: today, or tomorrow when that has passed. null when it passed only just now:
+ * the patient took a little too long, and surely didn't mean tomorrow.
+ */
+export function nextTest(time: string, now: number): TestReminder | null {
   const today = dateOf(now);
-  return { time, date: toMoment(today, time).at > now + TEST_LEAD_MS ? today : addDays(today, 1) };
+  const { at } = toMoment(today, time);
+  if (at > now + TEST_LEAD_MS) return { time, date: today };
+  return at > now - HOUR ? null : { time, date: addDays(today, 1) };
 }
 
 /** Which page a tap on each reminder opens. Only this device knows. */

@@ -247,6 +247,7 @@ export const fr: Dict = {
     testSend: "Envoyer un rappel de test",
     testSet: "Votre rappel de test est prévu à {time}. Vous pouvez maintenant fermer l’application. Il peut arriver avec une minute de retard.",
     testTomorrow: "Votre rappel de test est prévu demain à {time}.",
+    testPassed: "{time} est déjà passé. Choisissez une heure située au moins une minute plus tard, puis touchez de nouveau le bouton.",
     testDue: "Votre rappel de test était prévu à {time}. Si vous ne l’avez pas reçu, vérifiez que les notifications sont autorisées pour cette application et que le mode « Ne pas déranger » est désactivé.",
     remindersPrivacy: "Pour envoyer les rappels, notre serveur conserve l’adresse de notification de votre appareil, les horaires, votre langue et votre fuseau horaire. Il ne reçoit jamais vos notes.",
     diary: "Calendrier",

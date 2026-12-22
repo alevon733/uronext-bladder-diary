@@ -174,7 +174,7 @@ h2.serif { font-family: var(--font-heading); font-variant-numeric: lining-nums; 
 }
 .bottom nav a[aria-current="page"] { color: var(--color-primary); font-weight: 700; }
 .update { background: var(--color-primary); color: var(--color-surface); display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 1rem; padding: 0.25rem 1rem; font-weight: 600; }
-.update button { min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; color: var(--color-gold); font-weight: 700; }
+.update button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; color: var(--color-gold); font-weight: 700; }
 body:has(.update) .screen.with-nav { padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
 
 /* Today */

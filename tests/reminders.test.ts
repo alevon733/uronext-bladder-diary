@@ -44,8 +44,14 @@ describe("test reminder", () => {
     const at = (time: string) => new Date(`2027-01-11T${time}`).getTime();
     expect(nextTest("23:58", at("23:55:00"))).toEqual({ date: "2027-01-11", time: "23:58" });
     expect(nextTest("00:01", at("23:58:00"))).toEqual({ date: "2027-01-12", time: "00:01" });
-    expect(nextTest("14:32", at("14:32:20"))).toEqual({ date: "2027-01-12", time: "14:32" });
-    expect(nextTest("14:33", at("14:32:55"))).toEqual({ date: "2027-01-12", time: "14:33" });
+    expect(nextTest("08:00", at("14:32:20"))).toEqual({ date: "2027-01-12", time: "08:00" });
+  });
+
+  it("isn't moved to tomorrow when the time has only just passed", () => {
+    const at = (time: string) => new Date(`2027-01-11T${time}`).getTime();
+    expect(nextTest("14:22", at("14:22:00"))).toBeNull();
+    expect(nextTest("14:22", at("14:25:00"))).toBeNull();
+    expect(nextTest("14:23", at("14:22:55"))).toBeNull();
   });
 });
 

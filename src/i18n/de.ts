@@ -247,6 +247,7 @@ export const de: Dict = {
     testSend: "Testerinnerung senden",
     testSet: "Ihre Testerinnerung ist für {time} Uhr eingestellt. Sie können die App jetzt schließen. Die Erinnerung kann bis zu einer Minute später kommen.",
     testTomorrow: "Ihre Testerinnerung ist für morgen um {time} Uhr eingestellt.",
+    testPassed: "{time} Uhr ist schon vorbei. Wählen Sie eine Uhrzeit, die mindestens eine Minute in der Zukunft liegt, und tippen Sie noch einmal auf die Schaltfläche.",
     testDue: "Ihre Testerinnerung war für {time} Uhr eingestellt. Wenn sie nicht angekommen ist, prüfen Sie, ob Mitteilungen für diese App erlaubt sind und ob auf Ihrem Gerät „Nicht stören“ ausgeschaltet ist.",
     remindersPrivacy: "Für Erinnerungen speichert unser Server die Mitteilungsadresse Ihres Geräts, die Uhrzeiten, Ihre Sprache und Ihre Zeitzone. Ihre Tagebucheinträge erhält er nie.",
     diary: "Tagebuch",
