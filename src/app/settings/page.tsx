@@ -10,7 +10,7 @@ import { useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 import { ConfirmDialog } from "@/components/ui";
 import { useReminders } from "@/components/useReminders";
-import { PLAN_ENABLED } from "@/lib/config";
+import { PLAN_ENABLED, RELEASE_DATE, VERSION } from "@/lib/config";
 import { pushSupport, REMINDER_TIMES, syncReminders } from "@/lib/reminders";
 import { DEFAULT_SETTINGS, type ReminderSettings } from "@/lib/types";
 
@@ -150,6 +150,9 @@ export default function Settings() {
         )}
       </section>
       <DoctorCard />
+      <p className="small muted" style={{ textAlign: "center" }}>
+        {fill(t.settings.version, { version: VERSION, date: tr.fullDate(RELEASE_DATE) })}
+      </p>
       <ConfirmDialog
         open={asking}
         onClose={() => setAsking(false)}

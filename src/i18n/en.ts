@@ -223,8 +223,14 @@ export const en = {
     gapAdd: "Add",
   },
 
+  update: {
+    ready: "New version available",
+    apply: "Update",
+  },
+
   settings: {
     title: "Settings",
+    version: "Version {version}, {date}",
     installTitle: "Add the diary to your Home Screen",
     installText: "On iPhone, reminders only work once the app is on your Home Screen. Your entries are also safer there than in a browser tab.",
     installHow: "Show me how",

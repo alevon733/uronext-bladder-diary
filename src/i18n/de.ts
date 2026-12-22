@@ -201,8 +201,14 @@ export const de: Dict = {
     gapAdd: "Eintragen",
   },
 
+  update: {
+    ready: "Neue Version verfügbar",
+    apply: "Aktualisieren",
+  },
+
   settings: {
     title: "Einstellungen",
+    version: "Version {version}, {date}",
     installTitle: "Tagebuch auf den Startbildschirm legen",
     installText: "Auf dem iPhone funktionieren Erinnerungen nur, wenn die App auf dem Home-Bildschirm liegt. Dort sind Ihre Einträge auch sicherer als im Browser.",
     installHow: "So geht’s",
