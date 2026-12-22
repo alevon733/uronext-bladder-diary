@@ -19,7 +19,7 @@ export async function openWith(page: Page, { entries, settings, now }: { entries
       await new Promise((resolve) => (tx.oncomplete = resolve));
       db.close();
     },
-    { entries, settings: { ...DEFAULT_SETTINGS, lang: "en" as const, welcomed: true, ...settings } },
+    { entries, settings: { ...DEFAULT_SETTINGS, lang: "en" as const, welcomed: true, installOffered: true, ...settings } },
   );
   await page.goto(path);
   await page.locator("main:not([aria-busy])").waitFor();

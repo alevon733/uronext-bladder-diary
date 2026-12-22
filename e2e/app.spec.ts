@@ -26,6 +26,7 @@ test("first start to first night", async ({ page }) => {
   // Two taps for a urination, and no invented amount
   await page.getByRole("link", { name: "Urination" }).click();
   await page.getByRole("button", { name: "Save urination" }).click();
+  await page.getByRole("dialog", { name: "Install the app" }).getByRole("button", { name: "Close" }).click();
   await expect(page.getByText("Last: Urination, No amount at 07:00")).toBeVisible();
 
   // Undo

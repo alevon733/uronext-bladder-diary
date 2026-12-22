@@ -1,4 +1,4 @@
-# UroNext Bladder diary
+# UroNext Bladder Diary
 
 A progressive web app for urology patients. They log drinks, urinations, leaks, bedtime and waking time for a few days, then share a PDF with their doctor. It works in the browser and installed on the Home Screen, online and offline, in English, German, Spanish, French, Catalan and Russian.
 
@@ -41,6 +41,7 @@ Upload `out/` to any static host that serves HTTPS. Serve `/diary` from `diary.h
 | `src/lib/plan.ts` | The drinking plan |
 | `src/lib/report.ts` | The PDF |
 | `src/lib/reminders.ts` | Reminder times, the test reminder and the calls to the backend |
+| `src/components/install.tsx`, `src/lib/install.ts` | Install instructions for iPhone and Android, and which browser gets which |
 | `scripts/sw.template.js` | The service worker: offline storage and notifications |
 
 ## How the numbers are calculated
@@ -52,6 +53,10 @@ A diary day runs from waking up to waking up again. The first urination after wa
 Raise `version` and `releaseDate` in `package.json` with every change to the app (and run `npm install` for the lock file). Patients see both at the bottom of Settings. The checks on GitHub fail when the app changed and the version didn't.
 
 A new version is downloaded in the background when the app is opened, or comes back to the front, with a connection. It is used from the next start, or at once when the patient taps Update in the notice above the navigation bar (`src/components/update.tsx`). The notice is left out of the entry forms, so nothing typed is lost.
+
+## Pictures in the install dialog
+
+Chrome on Android shows three pictures of the app when it asks to install it. They are made from the app itself with the sample diary: `npm run build && npx playwright test --config scripts/screenshots.config.ts`, then build again. Repeat it when Today, the urination form or Diary look different.
 
 ## Fonts and icons
 

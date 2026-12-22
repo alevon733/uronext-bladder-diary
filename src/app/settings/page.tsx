@@ -35,6 +35,7 @@ export default function Settings() {
   ];
 
   async function toggle(key: keyof ReminderSettings, on: boolean) {
+    if (on && support === "needsInstall") return install();
     setBusy(true);
     setError(await setReminders({ reminders: { ...settings.reminders, [key]: on } }));
     setBusy(false);
@@ -64,7 +65,7 @@ export default function Settings() {
             </Title>
           </div>
           <p>{t.settings.installText}</p>
-          <button className="button gold compact" onClick={install}>
+          <button className="button gold compact" onClick={() => install()}>
             {t.settings.installHow}
           </button>
         </section>
@@ -98,7 +99,7 @@ export default function Settings() {
             <input
               type="checkbox"
               checked={settings.reminders[key]}
-              disabled={busy || !settings.diary || (support !== "ok" && !settings.reminders[key])}
+              disabled={busy || !settings.diary || (support !== "ok" && support !== "needsInstall" && !settings.reminders[key])}
               onChange={(e) => void toggle(key, e.target.checked)}
             />
           </label>

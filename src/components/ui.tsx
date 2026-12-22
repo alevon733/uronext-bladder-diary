@@ -65,27 +65,57 @@ export function Dialog({
   open,
   onClose,
   title,
+  sheet = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** At the bottom of the screen, with a close button beside the title. */
+  sheet?: boolean;
   children: React.ReactNode;
 }) {
+  const { t } = useStore().tr;
   const ref = useRef<HTMLDialogElement>(null);
+  /** The app closed the dialog. The browser reports that a little later, when it may already be open again. */
+  const closing = useRef(false);
   const id = useId();
   useEffect(() => {
     const dialog = ref.current;
-    if (open && !dialog?.open) dialog?.showModal();
-    if (!open && dialog?.open) dialog.close();
-  }, [open]);
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // The sheet can open by itself. Starting on the close button would mark that one.
+      if (sheet) dialog.focus();
+    }
+    if (!open && dialog.open) {
+      closing.current = true;
+      dialog.close();
+    }
+  }, [open, sheet]);
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby={id}>
+    <dialog
+      ref={ref}
+      className={sheet ? "sheet" : undefined}
+      tabIndex={-1}
+      onClose={() => {
+        if (!closing.current) onClose();
+        closing.current = false;
+      }}
+      aria-labelledby={id}
+    >
       {open && (
-        <div className="stack" style={{ gap: "1.125rem" }}>
-          <Title as="h2" id={id}>
-            {title}
-          </Title>
+        <div className="stack" style={{ gap: sheet ? "0.75rem" : "1.125rem" }}>
+          <header>
+            <Title as="h2" id={id}>
+              {title}
+            </Title>
+            {sheet && (
+              <button type="button" className="icon-button" aria-label={t.close} onClick={onClose}>
+                <Icon name="close" size={26} />
+              </button>
+            )}
+          </header>
           {children}
         </div>
       )}

@@ -187,7 +187,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return save(() => db.putSettings(next), () => applySettings(next));
       },
       startOver() {
-        const next: Settings = { ...settingsRef.current, diary: null, planDismissed: false };
+        const next: Settings = { ...settingsRef.current, diary: null, planDismissed: false, installDismissed: false };
         return save(
           async () => {
             await db.clearEntries();

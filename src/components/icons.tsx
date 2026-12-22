@@ -18,8 +18,20 @@ const LUCIDE = {
   check: "M20 6 9 17l-5-5",
   next: "M5 12h14M12 5l7 7-7 7",
   refresh: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5",
+  close: "M18 6 6 18M6 6l12 12",
+  down: "m6 9 6 6 6-6",
+  add: "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M8 12h8M12 8v8",
+  copy: "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+  install: "M18 13v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4M17 2v7M14 6.5 17 9.5l3-3M12 18h.01",
+  shareIos: "M12 2v13M16 6l-4-4-4 4M8 10H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2",
 } as const;
-const ALL = { ...PATHS, ...LUCIDE };
+/** Drawn like the buttons beside the address in Safari and Chrome. */
+const BROWSER = {
+  page: "M6.5 3h11A2.5 2.5 0 0 1 20 5.5v4a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 9.5v-4A2.5 2.5 0 0 1 6.5 3M4 16.5h16M4 21h10",
+  dots: "M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
+  menu: "M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
+} as const;
+const ALL = { ...PATHS, ...LUCIDE, ...BROWSER };
 export type IconName = keyof typeof ALL;
 
 export function Icon({ name, size = 24, fill = "none", color = "currentColor" }: { name: IconName; size?: number; fill?: string; color?: string }) {
@@ -46,7 +58,7 @@ export const DROP_PATH = PATHS.void;
 export function Logo({ size = 84, onGold = false }: { size?: number; onGold?: boolean }) {
   const mark = onGold ? colors.primary : colors.gold;
   return (
-    <svg className="logo" role="img" aria-label="UroNext" width={size} height={size} viewBox="0 0 100 100" style={{ flex: "none", display: "block" }}>
+    <svg className="logo" role="img" aria-label="UroNext" width={size} height={size} viewBox="0 0 100 100" style={{ flex: "none" }}>
       <rect width="100" height="100" rx="22" fill={onGold ? colors.gold : colors.primary} />
       <g fill="none" strokeWidth="8" strokeLinecap="round">
         <path d="M26.7 73.3A33 33 0 1 1 73.3 73.3" stroke={onGold ? colors.primary : colors.surface} />
