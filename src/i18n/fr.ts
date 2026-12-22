@@ -231,11 +231,16 @@ export const fr: Dict = {
     done: "Application installée",
     look: "Cherchez {icon} sur l’écran d’accueil",
     kept: "Vos notes sont déjà dans l’application.",
+    found: "L’application est déjà installée",
+    foundOpen: "Ouvrez {icon} sur l’écran d’accueil au lieu d’utiliser le navigateur.",
+    foundOpenComputer: "Ouvrez {icon} parmi les applications de cet ordinateur au lieu d’utiliser le navigateur.",
+    foundMenu: "Ou touchez {dots} dans le navigateur et choisissez la ligne avec « {name} ».",
+    already: "Vous avez déjà l’application ? Ouvrez {icon} sur l’écran d’accueil.",
   },
 
   settings: {
     title: "Réglages",
-    version: "Version {version}, {date}",
+    version: "Version {version} (build {build}), {date}",
     installTitle: "Ajoutez le calendrier à l’écran d’accueil",
     installText: "Sur iPhone, les rappels ne fonctionnent que si l’application est sur l’écran d’accueil. Vos notes y sont aussi mieux protégées que dans le navigateur.",
     installHow: "Voir comment faire",

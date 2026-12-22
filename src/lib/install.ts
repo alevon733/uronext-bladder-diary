@@ -15,3 +15,17 @@ export function iosBrowser(userAgent: string): IosBrowser {
 
 /** Android browsers, but not pages shown inside another app, which can't install anything. */
 export const isAndroidBrowser = (userAgent: string) => /Android/.test(userAgent) && !/; wv\)/.test(userAgent) && !IN_APP.test(userAgent);
+
+type RelatedApps = { getInstalledRelatedApps?: () => Promise<unknown[]> };
+
+/** Chrome and Edge can tell a page whether its app is installed. Safari and Firefox can't. */
+export const canFindApp = () => "getInstalledRelatedApps" in navigator;
+
+/** Is the app installed on this device? The manifest names it under related_applications. */
+export async function findApp(): Promise<boolean> {
+  try {
+    return ((await (navigator as RelatedApps).getInstalledRelatedApps?.()) ?? []).length > 0;
+  } catch {
+    return false;
+  }
+}

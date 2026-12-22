@@ -6,11 +6,11 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { fill, LANG_NAMES } from "@/i18n";
 import { Title } from "@/components/fit";
 import { Icon, Logo } from "@/components/icons";
-import { useInstall } from "@/components/install";
+import { AlreadyAdded, OpenApp, useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 import { ConfirmDialog } from "@/components/ui";
 import { useReminders } from "@/components/useReminders";
-import { PLAN_ENABLED, RELEASE_DATE, VERSION } from "@/lib/config";
+import { BUILD, PLAN_ENABLED, RELEASE_DATE, VERSION } from "@/lib/config";
 import { nextTest, pushSupport, REMINDER_TIMES, syncReminders } from "@/lib/reminders";
 import { HOUR, MINUTE, timeOf, toMoment } from "@/lib/time";
 import { DEFAULT_SETTINGS, type ReminderSettings, type TestReminder as TestReminderSettings } from "@/lib/types";
@@ -19,7 +19,7 @@ export default function Settings() {
   const { tr, settings, today, wipe } = useStore();
   const { t, plural } = tr;
   const router = useRouter();
-  const { installed, install } = useInstall();
+  const { installed, found, install } = useInstall();
   const setReminders = useReminders();
   const support = useSyncExternalStore(() => () => {}, pushSupport, () => "unavailable" as const);
   const [busy, setBusy] = useState(false);
@@ -54,8 +54,14 @@ export default function Settings() {
   }
 
   return (
-    <main className="screen with-nav">
+    <main className="screen settings with-nav">
       <Title>{t.settings.title}</Title>
+      {found && (
+        <section className="card stack">
+          <Title as="h2">{t.install.found}</Title>
+          <OpenApp />
+        </section>
+      )}
       {!installed && (
         <section className="card dark stack">
           <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
@@ -68,6 +74,7 @@ export default function Settings() {
           <button className="button gold compact" onClick={() => install()}>
             {t.settings.installHow}
           </button>
+          <AlreadyAdded onDark />
         </section>
       )}
       <section>
@@ -157,8 +164,9 @@ export default function Settings() {
         )}
       </section>
       <DoctorCard />
-      <p className="small muted" style={{ textAlign: "center" }}>
-        {fill(t.settings.version, { version: VERSION, date: tr.fullDate(RELEASE_DATE) })}
+      <p className="version">
+        <Icon name="code" size={18} />
+        <span>{fill(t.settings.version, { version: VERSION, build: BUILD, date: tr.fullDate(RELEASE_DATE) })}</span>
       </p>
       <ConfirmDialog
         open={asking}

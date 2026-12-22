@@ -7,6 +7,7 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || n
 /** Set NEXT_PUBLIC_DRINKING_PLAN=off to release the app without the drinking plan. */
 export const PLAN_ENABLED = process.env.NEXT_PUBLIC_DRINKING_PLAN !== "off";
 
-/** Shown at the bottom of Settings. Both come from package.json. */
+/** Shown at the bottom of Settings. All three come from package.json. */
 export const VERSION = process.env.NEXT_PUBLIC_APP_VERSION!;
+export const BUILD = process.env.NEXT_PUBLIC_BUILD_NUMBER!;
 export const RELEASE_DATE = process.env.NEXT_PUBLIC_RELEASE_DATE!;

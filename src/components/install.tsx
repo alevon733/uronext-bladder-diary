@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { fill } from "@/i18n";
 import { SITE_URL } from "@/lib/config";
-import { iosBrowser, isAndroidBrowser } from "@/lib/install";
+import { canFindApp, findApp, iosBrowser, isAndroidBrowser } from "@/lib/install";
 import { isInstalled, isIos } from "@/lib/reminders";
 import { Icon, Logo, type IconName } from "./icons";
 import { useStore } from "./store";
@@ -14,28 +15,39 @@ interface InstallEvent extends Event {
 }
 
 interface Install {
+  /** Installed, or still finding out. Then nothing suggests installing it. */
   installed: boolean;
+  /** This is the browser, and the app is installed as well. */
+  found: boolean;
   ios: boolean;
   android: boolean;
   /** Opens the instructions. `skip` runs when the patient chooses to go on in the browser. */
   install: (skip?: () => void) => void;
 }
 
-const Context = createContext<Install>({ installed: true, ios: false, android: false, install() {} });
+const Context = createContext<Install>({ installed: true, found: false, ios: false, android: false, install() {} });
 export const useInstall = () => useContext(Context);
 
 const never = () => () => {};
+/** Remembers, until the tab is closed, that this tab has pointed to the installed app. */
+const POINTED = "uronext-app-found";
 const onAndroid = () => isAndroidBrowser(navigator.userAgent);
 
 export function InstallProvider({ children }: { children: React.ReactNode }) {
-  const { t } = useStore().tr;
+  const { status, tr } = useStore();
+  const { t } = tr;
   const [event, setEvent] = useState<InstallEvent | null>(null);
   const [justInstalled, setJustInstalled] = useState(false);
-  const [sheet, setSheet] = useState<"install" | "done" | null>(null);
+  /** null: not known yet. */
+  const [inBrowserToo, setInBrowserToo] = useState<boolean | null>(null);
+  const [sheet, setSheet] = useState<"install" | "done" | "found" | null>(null);
   const skip = useRef<(() => void) | undefined>(undefined);
   const standalone = useSyncExternalStore(never, isInstalled, () => true);
   const ios = useSyncExternalStore(never, isIos, () => false);
   const android = useSyncExternalStore(never, onAndroid, () => false);
+  const canFind = useSyncExternalStore(never, canFindApp, () => true);
+  const found = !standalone && (justInstalled || inBrowserToo === true);
+  const installed = standalone || found || (canFind && inBrowserToo === null);
 
   useEffect(() => {
     const offer = (e: Event) => {
@@ -45,6 +57,7 @@ export function InstallProvider({ children }: { children: React.ReactNode }) {
     const done = () => {
       setJustInstalled(true);
       setSheet("done");
+      sessionStorage.setItem(POINTED, "yes");
     };
     addEventListener("beforeinstallprompt", offer);
     addEventListener("appinstalled", done);
@@ -54,10 +67,30 @@ export function InstallProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const install = useCallback((onSkip?: () => void) => {
-    skip.current = onSkip;
-    setSheet("install");
-  }, []);
+  // Opened from a link, although the app is there: point to the app, once in each tab.
+  const ready = status === "ready";
+  useEffect(() => {
+    if (standalone || !canFind || !ready) return;
+    let current = true;
+    void findApp().then((yes) => {
+      if (!current) return;
+      setInBrowserToo(yes);
+      if (!yes || sessionStorage.getItem(POINTED)) return;
+      sessionStorage.setItem(POINTED, "yes");
+      setSheet((now) => now ?? "found");
+    });
+    return () => {
+      current = false;
+    };
+  }, [standalone, canFind, ready]);
+
+  const install = useCallback(
+    (onSkip?: () => void) => {
+      skip.current = onSkip;
+      setSheet(found ? "found" : "install");
+    },
+    [found],
+  );
   const close = () => setSheet(null);
 
   async function ask(offer: InstallEvent) {
@@ -73,16 +106,23 @@ export function InstallProvider({ children }: { children: React.ReactNode }) {
   }
 
   const value = useMemo(
-    () => ({ installed: standalone || justInstalled, ios, android, install }),
-    [standalone, justInstalled, ios, android, install],
+    () => ({ installed, found, ios, android, install }),
+    [installed, found, ios, android, install],
   );
 
   return (
     <Context value={value}>
       {children}
-      <Dialog sheet open={sheet !== null} onClose={close} title={sheet === "done" ? t.install.done : t.install.title}>
+      <Dialog sheet open={sheet !== null} onClose={close} title={sheet === "done" ? t.install.done : sheet === "found" ? t.install.found : t.install.title}>
         {sheet === "done" ? (
           <Done />
+        ) : sheet === "found" ? (
+          <Found
+            onSkip={() => {
+              close();
+              skip.current?.();
+            }}
+          />
         ) : ios ? (
           <IosSteps
             onSkip={() => {
@@ -130,6 +170,7 @@ function IosSteps({ onSkip }: { onSkip: () => void }) {
     <>
       <AppCard address={address} />
       <p className="small muted">{browser === "inApp" ? install.inAppWhy : install.iosWhy}</p>
+      <AlreadyAdded />
       {browser === "inApp" ? (
         <>
           <Steps steps={[[install.copyStep], [install.pasteStep]]} />
@@ -166,6 +207,52 @@ function Done() {
       </p>
       {entries.length > 0 && <p className="small muted">{install.kept}</p>}
     </div>
+  );
+}
+
+/** In the browser, although the app is installed. A page can't open the app, so this says where it is. */
+function Found({ onSkip }: { onSkip: () => void }) {
+  const { entries, tr } = useStore();
+  const { t } = tr;
+  return (
+    <div className="stack install-done">
+      <AppCard done />
+      <OpenApp />
+      {entries.length > 0 && <p className="small muted">{t.install.kept}</p>}
+      <button className="link center" onClick={onSkip}>
+        {t.install.skip}
+      </button>
+    </div>
+  );
+}
+
+/** Where to find the installed app. */
+export function OpenApp() {
+  const { t } = useStore().tr;
+  const { android } = useInstall();
+  return (
+    <>
+      <p className="pictured">
+        <Pictured text={android ? t.install.foundOpen : t.install.foundOpenComputer} />
+      </p>
+      {android && (
+        <p className="small pictured">
+          <Pictured text={fill(t.install.foundMenu, { name: t.appName })} />
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Safari can't tell whether the app is on the Home Screen, so everyone who uses the browser on an iPhone sees this. */
+export function AlreadyAdded({ onDark = false }: { onDark?: boolean }) {
+  const { t } = useStore().tr;
+  const { ios, installed } = useInstall();
+  if (!ios || installed) return null;
+  return (
+    <p className="small pictured">
+      <Pictured text={t.install.already} onDark={onDark} />
+    </p>
   );
 }
 
@@ -211,7 +298,7 @@ function Steps({ steps, menu }: { steps: [step: string, hint?: string][]; menu?:
 }
 
 /** A text whose {placeholders} are drawn like the buttons the patient has to find. */
-function Pictured({ text, menu = "page" }: { text: string; menu?: IconName }) {
+function Pictured({ text, menu = "page", onDark = false }: { text: string; menu?: IconName; onDark?: boolean }) {
   const { install } = useStore().tr.t;
   const pictures: Record<string, React.ReactNode> = {
     "{share}": <Chip icon="shareIos" label={install.share} />,
@@ -220,7 +307,7 @@ function Pictured({ text, menu = "page" }: { text: string; menu?: IconName }) {
     "{menu}": <Chip icon={menu} size={15} />,
     "{more}": <Chip icon="down" size={15} />,
     "{dots}": <Chip icon="menu" />,
-    "{icon}": <Logo size={28} />,
+    "{icon}": <Logo size={28} onGold={onDark} />,
   };
   return text.split(/(\{\w+\})/).map((part, i) => <Fragment key={i}>{pictures[part] ?? part}</Fragment>);
 }

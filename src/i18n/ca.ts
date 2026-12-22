@@ -231,11 +231,16 @@ export const ca: Dict = {
     done: "Aplicació instal·lada",
     look: "Busqueu {icon} a la pantalla d’inici",
     kept: "Les anotacions ja són a l’aplicació.",
+    found: "L’aplicació ja està instal·lada",
+    foundOpen: "Obriu {icon} a la pantalla d’inici en lloc de fer servir el navegador.",
+    foundOpenComputer: "Obriu {icon} entre les aplicacions d’aquest ordinador en lloc de fer servir el navegador.",
+    foundMenu: "O toqueu {dots} al navegador i trieu la línia amb «{name}».",
+    already: "Ja teniu l’aplicació? Obriu {icon} a la pantalla d’inici.",
   },
 
   settings: {
     title: "Ajustos",
-    version: "Versió {version}, {date}",
+    version: "Versió {version} (compilació {build}), {date}",
     installTitle: "Afegiu el diari a la pantalla d’inici",
     installText: "A l’iPhone, els recordatoris només funcionen si l’aplicació és a la pantalla d’inici. Les anotacions també hi estan més segures que al navegador.",
     installHow: "Mostra com es fa",

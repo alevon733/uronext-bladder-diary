@@ -231,11 +231,16 @@ export const de: Dict = {
     done: "App installiert",
     look: "Sie finden {icon} auf dem Startbildschirm",
     kept: "Ihre Einträge sind schon in der App.",
+    found: "Die App ist schon installiert",
+    foundOpen: "Öffnen Sie {icon} auf dem Startbildschirm, statt den Browser zu benutzen.",
+    foundOpenComputer: "Öffnen Sie {icon} bei den Apps auf diesem Computer, statt den Browser zu benutzen.",
+    foundMenu: "Oder tippen Sie im Browser auf {dots} und wählen Sie die Zeile mit „{name}“.",
+    already: "Haben Sie die App schon? Öffnen Sie {icon} auf dem Home‑Bildschirm.",
   },
 
   settings: {
     title: "Einstellungen",
-    version: "Version {version}, {date}",
+    version: "Version {version} (Build {build}), {date}",
     installTitle: "Tagebuch auf den Startbildschirm legen",
     installText: "Auf dem iPhone funktionieren Erinnerungen nur, wenn die App auf dem Home-Bildschirm liegt. Dort sind Ihre Einträge auch sicherer als im Browser.",
     installHow: "So geht’s",

@@ -50,9 +50,13 @@ A diary day runs from waking up to waking up again. The first urination after wa
 
 ## Releasing
 
-Raise `version` and `releaseDate` in `package.json` with every change to the app (and run `npm install` for the lock file). Patients see both at the bottom of Settings. The checks on GitHub fail when the app changed and the version didn't.
+Raise `version`, `buildNumber` (by one) and `releaseDate` in `package.json` with every change to the app (and run `npm install` for the lock file). Patients see all three at the bottom of Settings. The checks on GitHub fail when the app changed and the version or the build number didn't.
 
 A new version is downloaded in the background when the app is opened, or comes back to the front, with a connection. It is used from the next start, or at once when the patient taps Update in the notice above the navigation bar (`src/components/update.tsx`). The notice is left out of the entry forms, so nothing typed is lost.
+
+## When the app is already installed
+
+A page opened in the browser asks Chrome or Edge whether the app is installed (`related_applications` in the manifest) and, once in each tab, suggests opening it. A web page can't open the app itself. On Android, Chrome compares the address of the manifest, one per language, and reads three at most: after installing in one language and changing to another, the app may not be found. Safari and Firefox can't tell, so on iPhone everyone in the browser reads where to find the app.
 
 ## Pictures in the install dialog
 

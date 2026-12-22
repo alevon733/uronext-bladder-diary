@@ -22,6 +22,9 @@ function useMeasure(ref: React.RefObject<HTMLElement | null>, measure: (element:
   }, [ref, content]);
 }
 
+/** How much smaller a page title may get before it runs. */
+const SMALLEST = 0.8;
+
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const useReducedMotion = () =>
   useSyncExternalStore(
@@ -35,8 +38,8 @@ const useReducedMotion = () =>
   );
 
 /**
- * A title is never hyphenated or broken inside a word. It wraps between words, and only when
- * a single word is wider than the space does it run as one line. A tap pauses it. For people
+ * A title is never hyphenated or broken inside a word. It wraps between words. When a single word is
+ * wider than the space, a page title first gets a little smaller. If that isn't enough, it runs as one line. A tap pauses it. For people
  * who turned off motion it stays still and can be swiped.
  */
 export function Title({
@@ -55,7 +58,8 @@ export function Title({
   children: string;
 }) {
   const box = useRef<HTMLSpanElement>(null);
-  const [runs, setRuns] = useState(false);
+  /** 1 or a little less. null: the title runs. */
+  const [scale, setScale] = useState<number | null>(1);
   const [paused, setPaused] = useState(false);
   const still = useReducedMotion();
   useMeasure(
@@ -67,7 +71,9 @@ export function Title({
       element.append(probe);
       const widestWord = probe.getBoundingClientRect().width;
       probe.remove();
-      setRuns(widestWord > element.getBoundingClientRect().width + 0.5);
+      const room = element.getBoundingClientRect().width;
+      const needed = widestWord > room + 0.5 ? Math.floor((room / widestWord) * 100) / 100 : 1;
+      setScale(needed >= (Tag === "h1" ? SMALLEST : 1) ? needed : null);
     },
     children,
   );
@@ -76,8 +82,8 @@ export function Title({
     <Tag id={id} className={`title ${className}`} style={style}>
       {icon}
       <span ref={box} className="title-box">
-        {!runs ? (
-          children
+        {scale !== null ? (
+          <span style={scale < 1 ? { fontSize: `${scale}em` } : undefined}>{children}</span>
         ) : still ? (
           <span className="title-line still" tabIndex={0}>
             {children}
