@@ -50,7 +50,13 @@ A diary day runs from waking up to waking up again. The first urination after wa
 
 ## Releasing
 
-Raise `version`, `buildNumber` (by one) and `releaseDate` in `package.json` with every change to the app (and run `npm install` for the lock file). Patients see all three at the bottom of Settings. The checks on GitHub fail when the app changed and the version or the build number didn't.
+Raise `version` and set `releaseDate` in `package.json` with every change to the app (and run `npm install` for the lock file). The checks on GitHub fail when the app changed and the version didn't go up.
+
+- Last number: improvements, fixes and new features. This is the normal case.
+- Second number: a major release of new features. Only when the owner says so.
+- First number: a rewrite of the whole app. Only when the owner says so.
+
+Patients see the version at the bottom of Settings, with the first 6 digits of the commit it was built from and the release date. The build takes the commit from `BUILD_COMMIT`, or else from the Git folder.
 
 A new version is downloaded in the background when the app is opened, or comes back to the front, with a connection. It is used from the next start, or at once when the patient taps Update in the notice above the navigation bar (`src/components/update.tsx`). The notice is left out of the entry forms, so nothing typed is lost.
 

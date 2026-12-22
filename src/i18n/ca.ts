@@ -240,7 +240,8 @@ export const ca: Dict = {
 
   settings: {
     title: "Ajustos",
-    version: "Versió {version} (compilació {build}), {date}",
+    version: "Versió {version}",
+    build: "compilació {build}",
     installTitle: "Afegiu el diari a la pantalla d’inici",
     installText: "A l’iPhone, els recordatoris només funcionen si l’aplicació és a la pantalla d’inici. Les anotacions també hi estan més segures que al navegador.",
     installHow: "Mostra com es fa",
