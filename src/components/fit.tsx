@@ -106,9 +106,11 @@ export function FitGrid({ className, style, children }: { className: string; sty
       const range = document.createRange();
       const tooNarrow = [...element.children].some((child) => {
         const css = getComputedStyle(child);
-        const room = child.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+        const edges = [css.paddingLeft, css.paddingRight, css.borderLeftWidth, css.borderRightWidth];
+        // Not clientWidth: it is rounded to whole pixels.
+        const room = child.getBoundingClientRect().width - edges.reduce((sum, edge) => sum + parseFloat(edge), 0);
         range.selectNodeContents(child);
-        return range.getBoundingClientRect().width > room + 1;
+        return range.getBoundingClientRect().width > room + 0.5;
       });
       element.toggleAttribute("data-rows", tooNarrow);
     },
