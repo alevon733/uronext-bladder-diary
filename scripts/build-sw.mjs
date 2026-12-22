@@ -9,7 +9,8 @@ const out = path.join(root, "out");
 const template = await readFile(path.join(root, "scripts/sw.template.js"), "utf8");
 
 const files = (await readdir(out, { recursive: true, withFileTypes: true }))
-  .filter((f) => f.isFile() && !["sw.js", "og.png"].includes(f.name) && !f.name.endsWith(".map"))
+  // Only Chrome's install dialog and link previews use these pictures, so patients don't store them.
+  .filter((f) => f.isFile() && !f.parentPath.endsWith("screenshots") && !["sw.js", "og.png"].includes(f.name) && !f.name.endsWith(".map"))
   .map((f) => path.relative(out, path.join(f.parentPath, f.name)).split(path.sep).join("/"))
   .sort();
 

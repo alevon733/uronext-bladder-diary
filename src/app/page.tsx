@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fill } from "@/i18n";
 import { Dial } from "@/components/Dial";
 import { addLink, editLink, entryName, entryValue } from "@/components/entry-text";
@@ -127,6 +127,7 @@ function Running() {
 function Finished() {
   const { tr, days, today, add, startOver, now } = useStore();
   const { t } = tr;
+  const { ios, installed, install } = useInstall();
   const [asking, setAsking] = useState(false);
   const last = days.at(-1)!;
   const complete = isDiaryComplete(days);
@@ -170,7 +171,9 @@ function Finished() {
         title={t.today.newConfirmTitle}
         text={t.today.newConfirmText}
         confirm={t.today.newConfirmYes}
-        onConfirm={() => void startOver()}
+        onConfirm={async () => {
+          if ((await startOver()) && ios && !installed) install();
+        }}
       />
     </main>
   );
@@ -223,20 +226,28 @@ function PlanCard() {
 }
 
 /**
- * Suggests installing after the first entry. Not on iPhone: its Home Screen app starts empty,
- * so there the welcome page suggests it before the diary begins.
+ * Suggests installing after the first entry, and on Android opens the instructions once by itself.
+ * Not on iPhone: its Home Screen app starts empty, so there the welcome page suggests it before the diary begins.
  */
 function InstallCard() {
   const { entries, settings, tr, change } = useStore();
   const { t } = tr;
-  const { installed, ios, install } = useInstall();
-  if (installed || ios || settings.installDismissed || !entries.some((e) => e.type !== "wake")) return null;
+  const { installed, ios, android, install } = useInstall();
+  const show = !installed && !ios && !settings.installDismissed && entries.some((e) => e.type !== "wake");
+  const offered = useRef(settings.installOffered);
+  useEffect(() => {
+    if (!show || !android || offered.current) return;
+    offered.current = true;
+    void change({ installOffered: true });
+    install();
+  }, [show, android, change, install]);
+  if (!show) return null;
   return (
     <section className="card">
       <Title as="h2">{t.today.installTitle}</Title>
       <p style={{ margin: "0.25rem 0" }}>{t.today.installText}</p>
       <div className="row">
-        <button className="link" onClick={install}>
+        <button className="link" onClick={() => install()}>
           {t.settings.installHow}
         </button>
         <button className="link" onClick={() => void change({ installDismissed: true })}>

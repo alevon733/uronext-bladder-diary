@@ -10,13 +10,21 @@ export const generateStaticParams = () => LANGS.map((lang) => ({ file: `${lang}.
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const lang = LANGS.find((l) => `${l}.json` === file)!;
-  const { appName } = DICTS[lang];
+  const { appName, description, nav, log } = DICTS[lang];
+  // Chrome shows these when it asks to install the app. Made by scripts/screenshots.spec.ts.
+  const screenshot = (name: string, label: string) => ({
+    src: `/screenshots/${lang}-${name}.png`,
+    sizes: "824x1784",
+    type: "image/png",
+    form_factor: "narrow",
+    label,
+  });
   return Response.json({
     id: "/", // The same app in every language
     lang,
     name: appName,
     short_name: appName,
-    description: "Log drinks, urinations and leaks for a few days and share a PDF with your doctor.",
+    description,
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -27,5 +35,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    screenshots: [screenshot("today", nav.today), screenshot("urination", log.urinationTitle), screenshot("diary", nav.diary)],
   });
 }

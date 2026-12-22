@@ -12,6 +12,10 @@ export default function Welcome() {
   const router = useRouter();
   const { ios, installed, install } = useInstall();
 
+  async function goOn() {
+    if (await change({ welcomed: true })) router.push("/setup");
+  }
+
   return (
     <main className="screen first">
       <Logo />
@@ -35,21 +39,11 @@ export default function Welcome() {
         ))}
       </ol>
       <p className="card">{t.welcome.privacy}</p>
-      {ios && !installed && (
-        <section className="card strong">
-          <Title as="h2">{t.welcome.iosTitle}</Title>
-          <p style={{ margin: "0.25rem 0" }}>{t.welcome.iosText}</p>
-          <button className="link" onClick={install}>
-            {t.settings.installHow}
-          </button>
-        </section>
-      )}
       <div className="push">
         <button
           className="button"
-          onClick={async () => {
-            if (await change({ welcomed: true })) router.push("/setup");
-          }}
+          // On iPhone the installed app starts empty, so it is suggested before the diary begins.
+          onClick={() => (ios && !installed ? install(goOn) : void goOn())}
         >
           {t.welcome.next}
           <Icon name="next" />

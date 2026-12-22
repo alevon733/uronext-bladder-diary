@@ -11,6 +11,7 @@ const plural = (forms: Plural) => forms;
  */
 export const en = {
   appName: "Bladder Diary",
+  description: "Log drinks, urinations and leaks for a few days and share a PDF with your doctor. Your entries stay on this device.",
   ml: "{n} ml",
   atLeast: "at least {value}",
   none: "–",
@@ -38,8 +39,6 @@ export const en = {
     ],
     privacy: "Your entries stay on this device. Nobody sees them unless you share the PDF.",
     next: "Next",
-    iosTitle: "Using an iPhone or iPad?",
-    iosText: "Add the diary to your Home Screen before you start. Entries made in the browser don’t move to the Home Screen app, and the browser may delete them after a week without use.",
   },
 
   setup: {
@@ -228,24 +227,41 @@ export const en = {
     apply: "Update",
   },
 
+  /** {share}, {add}, {ok}, {menu}, {more} and {dots} are drawn like the browser's own buttons, {icon} is the app's logo. */
+  install: {
+    title: "Install the app",
+    iosWhy: "Install it before you start. Reminders only work in the app, and entries made in the browser don’t move there.",
+    androidWhy: "The app opens with one tap and keeps your entries safer than a browser tab.",
+    share: "Share",
+    add: "Add to Home Screen",
+    ok: "Add",
+    tapShare: "Tap {share}",
+    tapShareChrome: "Tap {share} next to the address",
+    shareHint: "Not there? First tap {menu} next to the address.",
+    chooseAdd: "Choose {add}",
+    addHint: "Not in the list? Tap {more} or scroll down.",
+    confirm: "Tap {ok}, then open {icon} on your Home Screen",
+    skip: "Continue in the browser",
+    openMenu: "Tap {dots} in the browser",
+    chooseInstall: "Choose “Install” or “Add to Home screen”",
+    openApp: "Open {icon} on your home screen",
+    tap: "Tap to install",
+    inAppWhy: "Open this page in Safari first. The app can’t be installed from this window.",
+    copyStep: "Copy the address",
+    pasteStep: "Open Safari and paste it there",
+    copy: "Copy the address",
+    copied: "Address copied",
+    done: "App installed",
+    look: "Look for {icon} on your home screen",
+    kept: "Your entries are already in the app.",
+  },
+
   settings: {
     title: "Settings",
     version: "Version {version}, {date}",
     installTitle: "Add the diary to your Home Screen",
     installText: "On iPhone, reminders only work once the app is on your Home Screen. Your entries are also safer there than in a browser tab.",
     installHow: "Show me how",
-    installIos: [
-      "Open this page in Safari.",
-      "Tap the Share button, the square with an arrow pointing up.",
-      "Choose “Add to Home Screen”, then “Add”.",
-      "Open the diary from the new icon.",
-    ],
-    installIosMove: "The app on the Home Screen starts empty. If you have already started a diary here, finish it here first.",
-    installOther: [
-      "Open the browser’s menu.",
-      "Choose “Install app” or “Add to Home Screen”.",
-      "Open the diary from the new icon.",
-    ],
     reminders: "Reminders",
     drink: "Time to drink",
     drinkOff: "Off. Can stay on after the diary.",
@@ -267,6 +283,7 @@ export const en = {
     test: "Test reminder",
     testText: "See if reminders arrive on this device. You get one, at the time you choose.",
     testSend: "Send a test reminder",
+    testNew: "Send a new reminder",
     testSet: "Your test reminder is set for {time}. You can close the app now. It may arrive up to a minute late.",
     testTomorrow: "Your test reminder is set for tomorrow at {time}.",
     testPassed: "{time} has already passed. Choose a time at least a minute from now, then tap the button again.",

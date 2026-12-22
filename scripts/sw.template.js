@@ -62,7 +62,9 @@ self.addEventListener("push", (event) => {
     // Show a notification anyway: browsers withdraw the permission otherwise.
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "UroNext", {
+    // iPhones always add "from Bladder Diary" (the name under the icon) below the title, so the title is another name.
+    self.registration.showNotification("UroNext", {
+      body: data.title,
       lang: data.lang,
       icon: "/icons/icon-192.png",
       badge: "/icons/badge-96.png",

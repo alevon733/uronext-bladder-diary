@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
 import { fill } from "@/i18n";
 import { Title } from "@/components/fit";
+import { useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 import { TitleBar } from "@/components/ui";
 import { useReminders } from "@/components/useReminders";
@@ -32,6 +33,7 @@ function Editor({ basis, saved }: { basis: PlanBasis | null; saved: PlanSettings
   const { t, ml, n, percent: asPercent, plural } = tr;
   const router = useRouter();
   const setReminders = useReminders();
+  const { install } = useInstall();
   const support = useSyncExternalStore(() => () => {}, pushSupport, () => "unavailable" as const);
   const [total, setTotal] = useState(saved?.totalMl ?? basis?.startMl ?? PLAN_LIMITS.total.min);
   const [hours, setHours] = useState(saved?.hoursBeforeBed ?? PLAN_DEFAULTS.hoursBeforeBed);
@@ -44,6 +46,7 @@ function Editor({ basis, saved }: { basis: PlanBasis | null; saved: PlanSettings
   const plan = makePlan({ wake, bed, totalMl: total, hoursBeforeBed: hours, latePercent: percent });
 
   async function apply(on: boolean) {
+    if (on && support === "needsInstall") return install();
     setBusy(true);
     const problem = await setReminders({
       plan: { on, totalMl: total, hoursBeforeBed: hours, latePercent: percent, wake, bed, times: plan.times },
@@ -82,7 +85,7 @@ function Editor({ basis, saved }: { basis: PlanBasis | null; saved: PlanSettings
             {error ?? t.settings[support as Exclude<typeof support, "ok">]}
           </p>
         )}
-        <button className="button drink" disabled={busy || support !== "ok"} onClick={() => void apply(true)}>
+        <button className="button drink" disabled={busy || (support !== "ok" && support !== "needsInstall")} onClick={() => void apply(true)}>
           {saved ? t.plan.update : t.plan.turnOn}
         </button>
         {saved ? (

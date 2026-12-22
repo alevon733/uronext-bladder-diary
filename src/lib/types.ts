@@ -94,6 +94,8 @@ export interface Settings {
   plan: PlanSettings | null;
   testReminder: TestReminder | null;
   planDismissed: boolean;
+  /** The install instructions open by themselves once. */
+  installOffered: boolean;
   installDismissed: boolean;
   report: { name: string; birthDate: string; lang: Lang | null };
   /** Secret address of this device's reminders on the server. */
@@ -108,6 +110,7 @@ export const DEFAULT_SETTINGS: Settings = {
   plan: null,
   testReminder: null,
   planDismissed: false,
+  installOffered: false,
   installDismissed: false,
   report: { name: "", birthDate: "", lang: null },
   reminderId: null,

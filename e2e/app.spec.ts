@@ -26,6 +26,7 @@ test("first start to first night", async ({ page }) => {
   // Two taps for a urination, and no invented amount
   await page.getByRole("link", { name: "Urination" }).click();
   await page.getByRole("button", { name: "Save urination" }).click();
+  await page.getByRole("dialog", { name: "Install the app" }).getByRole("button", { name: "Close" }).click();
   await expect(page.getByText("Last: Urination, No amount at 07:00")).toBeVisible();
 
   // Undo
@@ -248,4 +249,18 @@ test("the first screens share one logo size and keep the space above the button"
     }
     expect(logos).toEqual([84, 84]);
   }
+});
+
+test("a reminder shows the name as its title and the text below", async ({ page, context }) => {
+  await page.goto("/language");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const shown = await context.serviceWorkers()[0].evaluate(() => {
+    const calls: unknown[] = [];
+    const worker = globalThis as unknown as { registration: { showNotification: (title: string, options: NotificationOptions) => Promise<void> } };
+    worker.registration.showNotification = async (title, { body, lang }) => void calls.push({ title, body, lang });
+    const PushEvent = (globalThis as unknown as { PushEvent: new (type: string, init: object) => Event }).PushEvent;
+    dispatchEvent(new PushEvent("push", { data: JSON.stringify({ title: "Zeit für Ihre Erinnerung", lang: "de", time: "14:25" }) }));
+    return calls;
+  });
+  expect(shown).toEqual([{ title: "UroNext", body: "Zeit für Ihre Erinnerung", lang: "de" }]);
 });
