@@ -19,46 +19,48 @@ export default function Language() {
   const icon = <Icon name="languages" size={30} />;
 
   return (
-    <main className="screen languages" lang={lang}>
-      {settings.welcomed ? (
-        <TitleBar title={t.title} back="/settings" icon={icon} />
-      ) : (
-        <>
-          <Logo size={56} />
+    <main className="screen" lang={lang}>
+      {!settings.welcomed && <Logo />}
+      <div className="stack languages">
+        {settings.welcomed ? (
+          <TitleBar title={t.title} back="/settings" icon={icon} />
+        ) : (
           <Title icon={icon}>{t.title}</Title>
-        </>
-      )}
-      <div className="stack" style={{ gap: "0.5rem" }}>
-        {LANGS.map((code) => (
-          <div key={code}>
-            <button
-              type="button"
-              lang={code}
-              className="choice language"
-              aria-pressed={code === lang}
-              aria-describedby={code === device ? "device-language" : undefined}
-              onClick={() => setLang(code)}
-            >
-              {LANG_NAMES[code]}
-              {code === lang && <Icon name="check" />}
-            </button>
-            {code === device && (
-              <p id="device-language" className="device-language">
-                {t.device}
-              </p>
-            )}
-          </div>
-        ))}
+        )}
+        <div className="stack" style={{ gap: "0.5rem" }}>
+          {LANGS.map((code) => (
+            <div key={code}>
+              <button
+                type="button"
+                lang={code}
+                className="choice language"
+                aria-pressed={code === lang}
+                aria-describedby={code === device ? "device-language" : undefined}
+                onClick={() => setLang(code)}
+              >
+                {LANG_NAMES[code]}
+                {code === lang && <Icon name="check" />}
+              </button>
+              {code === device && (
+                <p id="device-language" className="device-language">
+                  {t.device}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
-      <button
-        className="button push"
-        onClick={async () => {
-          if (await change({ lang })) router.push(settings.welcomed ? "/settings" : "/welcome");
-        }}
-      >
-        {t.next}
-        <Icon name="next" />
-      </button>
+      <div className="push">
+        <button
+          className="button"
+          onClick={async () => {
+            if (await change({ lang })) router.push(settings.welcomed ? "/settings" : "/welcome");
+          }}
+        >
+          {t.next}
+          <Icon name="next" />
+        </button>
+      </div>
     </main>
   );
 }

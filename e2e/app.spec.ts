@@ -234,3 +234,22 @@ test("page title and installed name follow the language", async ({ page, request
     expect(await response.json()).toMatchObject({ id: "/", name: appName, short_name: appName });
   }
 });
+
+test("the first screens share one logo size and keep the space above the button", async ({ page }) => {
+  // A browser tab on a small phone
+  await page.setViewportSize({ width: 320, height: 450 });
+  for (const lang of LANGS) {
+    const logos: number[] = [];
+    for (const [path, welcomed] of [["/language", false], ["/welcome", false], ["/setup", true]] as const) {
+      await openWith(page, { entries: [], settings: { lang, welcomed }, now: "2027-01-11T10:00:00+01:00" }, path);
+      const { logo, gap } = await page.evaluate(() => {
+        const button = document.querySelector(".push .button")!.getBoundingClientRect();
+        const before = document.querySelector(".push")!.previousElementSibling!.getBoundingClientRect();
+        return { logo: document.querySelector("main > .logo")?.getBoundingClientRect().width, gap: button.top - before.bottom };
+      });
+      if (logo) logos.push(logo);
+      expect(gap, `${lang} ${path}`).toBeGreaterThanOrEqual(32);
+    }
+    expect(logos).toEqual([56, 56]);
+  }
+});

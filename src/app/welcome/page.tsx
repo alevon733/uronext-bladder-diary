@@ -44,15 +44,17 @@ export default function Welcome() {
           </button>
         </section>
       )}
-      <button
-        className="button push"
-        onClick={async () => {
-          if (await change({ welcomed: true })) router.push("/setup");
-        }}
-      >
-        {t.welcome.next}
-        <Icon name="next" />
-      </button>
+      <div className="push">
+        <button
+          className="button"
+          onClick={async () => {
+            if (await change({ welcomed: true })) router.push("/setup");
+          }}
+        >
+          {t.welcome.next}
+          <Icon name="next" />
+        </button>
+      </div>
     </main>
   );
 }
