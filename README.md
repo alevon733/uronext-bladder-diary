@@ -47,8 +47,10 @@ Upload `out/` to any static host that serves HTTPS. Serve `/diary` from `diary.h
 
 A diary day runs from waking up to waking up again. The first urination after waking counts towards the night before it, so it is left out of its own day and included in the previous one. A missing amount is never treated as zero: totals show "at least", and shares and averages leave that day out. Without a logged waking time a new day begins at 05:00, and the values that depend on the waking time stay blank. `tests/days.test.ts` has a three-day diary worked out by hand.
 
-## Fonts
+## Fonts and icons
 
 Inter and Literata, both under the SIL Open Font License (`public/fonts/*-LICENSE.txt`).
 
 The PDF uses static copies in `public/fonts/`, cut down to Latin and Cyrillic letters and the signs the report needs. `tests/report.test.ts` fails when a character is missing from them.
+
+The language, check and arrow icons are from Lucide (`public/icons/lucide-LICENSE.txt`). The others were drawn for the app.

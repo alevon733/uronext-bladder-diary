@@ -12,7 +12,14 @@ const PATHS = {
   share: "M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8",
   settings: "M4 7h8.8M17.2 7H20M4 17h2.8M11.2 17H20 M12.8 7a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0 M6.8 17a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0",
 } as const;
-export type IconName = keyof typeof PATHS;
+/** From Lucide (lucide.dev), see public/icons/lucide-LICENSE.txt. */
+const LUCIDE = {
+  languages: "m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6",
+  check: "M20 6 9 17l-5-5",
+  next: "M5 12h14M12 5l7 7-7 7",
+} as const;
+const ALL = { ...PATHS, ...LUCIDE };
+export type IconName = keyof typeof ALL;
 
 export function Icon({ name, size = 24, fill = "none", color = "currentColor" }: { name: IconName; size?: number; fill?: string; color?: string }) {
   return (
@@ -28,7 +35,7 @@ export function Icon({ name, size = 24, fill = "none", color = "currentColor" }:
       strokeLinejoin="round"
       style={{ flex: "none" }}
     >
-      <path d={PATHS[name]} />
+      <path d={ALL[name]} />
     </svg>
   );
 }

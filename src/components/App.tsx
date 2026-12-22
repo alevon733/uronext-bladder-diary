@@ -23,11 +23,25 @@ export function App({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <StoreProvider>
+      <Names />
       <InstallProvider>
         <Gate>{children}</Gate>
         <Toast />
       </InstallProvider>
     </StoreProvider>
+  );
+}
+
+/** What browsers and phones call the app, in the patient's language. React puts these into the page's head. */
+function Names() {
+  const { lang, t } = useStore().tr;
+  return (
+    <>
+      <title>{`UroNext | ${t.appName}`}</title>
+      <meta name="application-name" content={t.appName} />
+      <meta name="apple-mobile-web-app-title" content={t.appName} />
+      <link rel="manifest" href={`/manifest/${lang}.json`} />
+    </>
   );
 }
 
@@ -52,8 +66,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = tr.lang;
-    document.title = `${t.appName} · UroNext`;
-  }, [tr.lang, t.appName]);
+  }, [tr.lang]);
 
   if (status === "blocked") {
     return (

@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
+import { FitGrid, Title } from "./fit";
 import { Icon } from "./icons";
 import { useStore } from "./store";
 
-export function TitleBar({ title, back }: { title: string; back: string }) {
+export function TitleBar({ title, back, icon }: { title: string; back: string; icon?: React.ReactNode }) {
   const router = useRouter();
   const { t } = useStore().tr;
   return (
@@ -13,7 +14,7 @@ export function TitleBar({ title, back }: { title: string; back: string }) {
       <button type="button" className="icon-button" aria-label={t.back} onClick={() => router.push(back)}>
         <Icon name="back" size={28} />
       </button>
-      <h1>{title}</h1>
+      <Title icon={icon}>{title}</Title>
     </header>
   );
 }
@@ -37,8 +38,10 @@ export function Choices<T extends string>({
   const id = useId();
   return (
     <section role="group" aria-labelledby={id} className="stack" style={{ gap: "0.5rem" }}>
-      <h2 id={id}>{label}</h2>
-      <div className={columns === 1 ? "stack" : `grid-${columns}`} style={{ gap: "0.5rem" }}>
+      <Title as="h2" id={id}>
+        {label}
+      </Title>
+      <FitGrid className={{ 1: "stack", 2: "grid-2", 3: "thirds" }[columns]} style={{ gap: "0.5rem" }}>
         {options.map((option) => {
           const on = option.value === value;
           return (
@@ -53,7 +56,7 @@ export function Choices<T extends string>({
             </button>
           );
         })}
-      </div>
+      </FitGrid>
     </section>
   );
 }
@@ -80,7 +83,9 @@ export function Dialog({
     <dialog ref={ref} onClose={onClose} aria-labelledby={id}>
       {open && (
         <div className="stack" style={{ gap: "1.125rem" }}>
-          <h2 id={id}>{title}</h2>
+          <Title as="h2" id={id}>
+            {title}
+          </Title>
           {children}
         </div>
       )}

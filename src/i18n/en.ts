@@ -7,10 +7,10 @@ const plural = (forms: Plural) => forms;
 
 /**
  * English is the source language. Every other file has the same keys, checked by the compiler.
- * {curly} parts are filled in by the app. "\u00ad" marks where a long word may break.
+ * {curly} parts are filled in by the app.
  */
 export const en = {
-  appName: "Bladder diary",
+  appName: "Bladder Diary",
   ml: "{n} ml",
   atLeast: "at least {value}",
   none: "–",

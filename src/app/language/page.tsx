@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deviceLang, DICTS, LANG_NAMES } from "@/i18n";
-import { Logo } from "@/components/icons";
+import { Title } from "@/components/fit";
+import { Icon, Logo } from "@/components/icons";
 import { useStore } from "@/components/store";
 import { TitleBar } from "@/components/ui";
 import { LANGS } from "@/lib/types";
@@ -15,22 +16,38 @@ export default function Language() {
   const [lang, setLang] = useState(settings.lang ?? device);
   const t = DICTS[lang].language;
 
+  const icon = <Icon name="languages" size={30} />;
+
   return (
-    <main className="screen" lang={lang}>
+    <main className="screen languages" lang={lang}>
       {settings.welcomed ? (
-        <TitleBar title={t.title} back="/settings" />
+        <TitleBar title={t.title} back="/settings" icon={icon} />
       ) : (
         <>
-          <Logo />
-          <h1>{t.title}</h1>
+          <Logo size={56} />
+          <Title icon={icon}>{t.title}</Title>
         </>
       )}
-      <div className="stack" style={{ gap: "0.625rem" }}>
+      <div className="stack" style={{ gap: "0.5rem" }}>
         {LANGS.map((code) => (
-          <button key={code} type="button" lang={code} className="choice language" aria-pressed={code === lang} onClick={() => setLang(code)}>
-            <span>{LANG_NAMES[code]}</span>
-            {code === device && <small lang={lang}>{t.device}</small>}
-          </button>
+          <div key={code}>
+            <button
+              type="button"
+              lang={code}
+              className="choice language"
+              aria-pressed={code === lang}
+              aria-describedby={code === device ? "device-language" : undefined}
+              onClick={() => setLang(code)}
+            >
+              {LANG_NAMES[code]}
+              {code === lang && <Icon name="check" />}
+            </button>
+            {code === device && (
+              <p id="device-language" className="device-language">
+                {t.device}
+              </p>
+            )}
+          </div>
         ))}
       </div>
       <button
@@ -40,6 +57,7 @@ export default function Language() {
         }}
       >
         {t.next}
+        <Icon name="next" />
       </button>
     </main>
   );

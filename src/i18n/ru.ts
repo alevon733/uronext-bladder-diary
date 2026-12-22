@@ -61,7 +61,7 @@ export const ru: Dict = {
     dial: "Ваш день на 24-часовом циферблате. Пока: {summary}.",
     noon: "Полдень",
     midnight: "Полночь",
-    urination: "Мочеис\u00adпускание",
+    urination: "Мочеиспускание",
     drink: "Напиток",
     leak: "Подтекание",
     bed: "Ложусь спать",

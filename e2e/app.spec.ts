@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { LANGS } from "../src/lib/types";
 import { DICTS } from "../src/i18n";
 import { sampleConfig, sampleDiary } from "../tests/helpers";
@@ -128,6 +128,32 @@ test("deleting everything returns to the first step", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Choose your language" })).toBeVisible();
 });
 
+/** Elements whose content is wider than they are, apart from those that scroll or run on purpose. */
+const clipped = (page: Page) =>
+  page.evaluate(() =>
+    [document.documentElement, ...document.querySelectorAll<HTMLElement>("main *:not(svg *, .tabs, .sr-only, .title-line, input, select), nav *:not(svg *)")]
+      .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
+      .map((e) => `${e.tagName}.${e.className}: ${e.textContent?.slice(0, 40)}`),
+  );
+
+/** Words in titles and labels that continue on a second line. */
+const brokenWords = (page: Page) =>
+  page.evaluate(() => {
+    const broken: string[] = [];
+    for (const element of document.querySelectorAll("h1, h2, .big, .button, .choice, .log-button, .entry .name, nav a")) {
+      const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        for (const word of texts.currentNode.textContent!.matchAll(/[\p{L}\p{M}]+/gu)) {
+          const range = document.createRange();
+          range.setStart(texts.currentNode, word.index);
+          range.setEnd(texts.currentNode, word.index + word[0].length);
+          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(word[0]);
+        }
+      }
+    }
+    return broken;
+  });
+
 for (const lang of LANGS) {
   test(`every screen and the PDF in ${lang}`, async ({ page }) => {
     await openWith(page, { ...finished, settings: { ...finished.settings, lang } });
@@ -135,12 +161,8 @@ for (const lang of LANGS) {
     for (const path of SCREENS) {
       await page.goto(path);
       await expect(page.locator("main:not([aria-busy]) h1")).toBeVisible();
-      const clipped = await page.evaluate(() =>
-        [document.documentElement, ...document.querySelectorAll<HTMLElement>("main *:not(svg *, .tabs, .sr-only, input, select), nav *:not(svg *)")]
-          .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
-          .map((e) => `${e.tagName}.${e.className}: ${e.textContent?.slice(0, 40)}`),
-      );
-      expect(clipped, path).toEqual([]);
+      await expect.poll(() => clipped(page), path).toEqual([]);
+      expect(await brokenWords(page), path).toEqual([]);
     }
     await page.goto("/share");
     const download = page.waitForEvent("download");
@@ -149,3 +171,66 @@ for (const lang of LANGS) {
     expect((await readFile(file)).subarray(0, 5).toString()).toBe("%PDF-");
   });
 }
+
+test("a word too wide for its title runs as one line", async ({ page }) => {
+  const russian = { ...finished, settings: { ...finished.settings, lang: "ru" as const } };
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openWith(page, russian, "/log/urination");
+  // The name is read once, although the running line shows it twice.
+  const title = page.getByRole("heading", { level: 1, name: "Мочеиспускание", exact: true });
+  const line = title.getByRole("button");
+  await expect(line).toHaveAttribute("aria-pressed", "false");
+  await line.press("Enter");
+  await expect(line).toHaveAttribute("aria-pressed", "true");
+  await expect(line.locator(".title-track")).toHaveCSS("animation-play-state", "paused");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(title).toBeVisible();
+  await expect(line).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect(title.locator(".title-line")).toHaveCount(0);
+});
+
+test("the buttons on Today become rows when a label doesn't fit", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const running = { ...finished, now: "2027-01-12T16:10:00+01:00", entries: finished.entries.filter((e) => e.at < Date.parse("2027-01-12T16:10:00+01:00")) };
+  for (const [lang, rows] of [["en", 2], ["de", 4], ["ru", 4]] as const) {
+    await openWith(page, { ...running, settings: { ...running.settings, lang } });
+    await expect
+      .poll(() => page.locator(".log-button").evaluateAll((all) => new Set(all.map((b) => b.getBoundingClientRect().top)).size), lang)
+      .toBe(rows);
+  }
+});
+
+test("the language screen fits a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  for (const lang of LANGS) {
+    await openWith(page, { entries: [], settings: { lang, welcomed: false }, now: "2027-01-11T10:00:00+01:00" }, "/language");
+    await expect(page.locator(".button")).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole("button", { name: "Deutsch" }).click();
+  await expect(page.locator(".language:has(svg)")).toHaveText("Deutsch");
+  await expect(page.getByRole("button", { name: "English" })).toHaveAccessibleDescription("Sprache Ihres Geräts");
+});
+
+test("page title and installed name follow the language", async ({ page, request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain("<title>UroNext | Bladder Diary</title>");
+  expect(html).toContain('<meta property="og:image" content="https://diary.uronext.app/og.png"/>');
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
+
+  for (const lang of LANGS) {
+    await openWith(page, { ...finished, settings: { ...finished.settings, lang } });
+    const { appName } = DICTS[lang];
+    await expect(page).toHaveTitle(`UroNext | ${appName}`);
+    await page.locator("nav a[href='/settings']").click();
+    await expect(page.locator("main h1")).toHaveText(DICTS[lang].settings.title);
+    await expect(page).toHaveTitle(`UroNext | ${appName}`);
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", appName);
+    const link = page.locator('link[rel="manifest"]');
+    await expect(link).toHaveCount(1);
+    const response = await request.get((await link.getAttribute("href"))!);
+    expect(await response.json()).toMatchObject({ id: "/", name: appName, short_name: appName });
+  }
+});

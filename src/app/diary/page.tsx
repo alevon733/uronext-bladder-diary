@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { fill } from "@/i18n";
 import { addLink, editLink, entryName, entryValue } from "@/components/entry-text";
+import { FitGrid, Title } from "@/components/fit";
 import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store";
 import { timeOf } from "@/lib/time";
@@ -33,7 +34,7 @@ export default function Diary() {
 
   return (
     <main className="screen with-nav">
-      <h1>{t.diary.title}</h1>
+      <Title>{t.diary.title}</Title>
       <div className="tabs">
         {days.map((d) => (
           <button key={d.number} className="choice" aria-pressed={d === day} onClick={() => setPicked(d.number)}>
@@ -47,7 +48,7 @@ export default function Diary() {
         <p className="muted">{t.diary.waiting}</p>
       ) : (
         <>
-          <section className="card totals">
+          <FitGrid className="card totals">
             <div>
               <strong className="big">{volume(day.fluids)}</strong>
               <p className="small muted">{t.diary.fluids}</p>
@@ -67,7 +68,7 @@ export default function Diary() {
               <strong className="big">{n(day.leaks)}</strong>
               <p className="small muted">{plural(t.diary.leaks, day.leaks)}</p>
             </div>
-          </section>
+          </FitGrid>
           {day.entries.length === 0 ? (
             <p className="muted">{t.diary.empty}</p>
           ) : (
@@ -91,8 +92,8 @@ export default function Diary() {
             </div>
           ) : null}
           <section className="stack">
-            <h2>{t.diary.add}</h2>
-            <div className="grid-2">
+            <Title as="h2">{t.diary.add}</Title>
+            <FitGrid className="grid-2">
               {TYPES.filter((type) => (type !== "wake" || !day.wake) && (type !== "bed" || !day.bed)).map((type) => (
                 <Link
                   key={type}
@@ -104,7 +105,7 @@ export default function Diary() {
                   {t.diary.entries[type]}
                 </Link>
               ))}
-            </div>
+            </FitGrid>
           </section>
         </>
       )}

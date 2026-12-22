@@ -7,6 +7,7 @@ import { deviceOffset, floorMinute, timeOf } from "@/lib/time";
 import type { Entry, SleepEntry } from "@/lib/types";
 import { colors } from "@/theme";
 import { editLink } from "./entry-text";
+import { FitGrid, Title } from "./fit";
 import { Icon } from "./icons";
 import { useStore } from "./store";
 
@@ -31,8 +32,8 @@ export function Night({ since }: { since: SleepEntry }) {
   return (
     <main className="screen night">
       <header className="row" style={{ alignItems: "flex-start" }}>
-        <div>
-          <h1>{t.night.title}</h1>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Title>{t.night.title}</Title>
           <p className="muted">{fill(t.night.since, { time: timeOf(since.at, since.offset) })}</p>
         </div>
         <Icon name="bed" size={36} color={colors.gold} />
@@ -43,7 +44,7 @@ export function Night({ since }: { since: SleepEntry }) {
           <Link className="button gold compact" href={editLink(saved, "/")}>
             {t.night.amountNow}
           </Link>
-          <div className="row" style={{ gap: "2rem" }}>
+          <div className="row" style={{ gap: "0 2rem" }}>
             <button
               className="link"
               onClick={async () => {
@@ -64,7 +65,7 @@ export function Night({ since }: { since: SleepEntry }) {
           <span className="hint">{t.night.gotUpText}</span>
         </button>
       )}
-      <div className="grid-2" style={{ gap: "0.75rem" }}>
+      <FitGrid className="grid-2" style={{ gap: "0.75rem" }}>
         <Link className="button night-outline" href="/log/drink">
           <Icon name="drink" />
           {t.today.drink}
@@ -73,7 +74,7 @@ export function Night({ since }: { since: SleepEntry }) {
           <Icon name="leak" />
           {t.today.leak}
         </Link>
-      </div>
+      </FitGrid>
       <button className="button white" onClick={() => void add({ type: "wake", ...now() })}>
         <Icon name="wake" />
         {t.today.up}

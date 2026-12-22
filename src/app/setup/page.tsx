@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fill } from "@/i18n";
+import { Title } from "@/components/fit";
+import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store";
 import { Choices, TitleBar } from "@/components/ui";
 import { addDays, dateOf, HOUR, toMoment } from "@/lib/time";
@@ -44,8 +46,8 @@ export default function Setup() {
       <TitleBar title={running ? t.setup.changeTitle : t.setup.title} back={back} />
       <form onSubmit={save} style={{ display: "contents" }}>
         <section className="card" style={{ textAlign: "center" }}>
-          <h2 className="serif">{t.setup.howMany}</h2>
-          <div className="row" style={{ margin: "1rem 0" }}>
+          <Title as="h2" className="serif">{t.setup.howMany}</Title>
+          <div className="row" style={{ margin: "1rem 0", flexWrap: "nowrap" }}>
             <button type="button" className="step-button" aria-label={t.setup.less} disabled={count <= min} onClick={() => setCount(count - 1)}>
               −
             </button>
@@ -89,7 +91,10 @@ export default function Setup() {
               {error}
             </p>
           )}
-          <button className="button">{running ? t.setup.save : t.setup.start}</button>
+          <button className="button">
+            {running ? t.setup.save : t.setup.start}
+            {!running && <Icon name="next" />}
+          </button>
         </div>
       </form>
     </main>

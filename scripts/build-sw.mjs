@@ -9,7 +9,7 @@ const out = path.join(root, "out");
 const template = await readFile(path.join(root, "scripts/sw.template.js"), "utf8");
 
 const files = (await readdir(out, { recursive: true, withFileTypes: true }))
-  .filter((f) => f.isFile() && f.name !== "sw.js" && !f.name.endsWith(".map"))
+  .filter((f) => f.isFile() && !["sw.js", "og.png"].includes(f.name) && !f.name.endsWith(".map"))
   .map((f) => path.relative(out, path.join(f.parentPath, f.name)).split(path.sep).join("/"))
   .sort();
 
