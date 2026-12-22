@@ -223,6 +223,8 @@ body:has(.update) .screen.with-nav { padding-bottom: calc(10rem + env(safe-area-
 .setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 4.25rem; padding: 0.5rem 0; border-top: 1px solid var(--color-line); }
 .setting input[type="checkbox"] { width: 1.75rem; height: 1.75rem; margin: 0; flex: none; accent-color: var(--color-primary); }
 .setting .link { flex: none; }
+.test-reminder { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; padding: 1rem 0; border-block: 1px solid var(--color-line); }
+.test-reminder > p:empty { display: none; }
 .steps { counter-reset: step; }
 .steps li { counter-increment: step; display: flex; gap: 0.75rem; }
 .steps li::before { content: counter(step) "."; font-weight: 700; }

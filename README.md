@@ -40,7 +40,7 @@ Upload `out/` to any static host that serves HTTPS. Serve `/diary` from `diary.h
 | `src/lib/days.ts` | Diary days, 24-hour and night totals, gaps, averages |
 | `src/lib/plan.ts` | The drinking plan |
 | `src/lib/report.ts` | The PDF |
-| `src/lib/reminders.ts` | Reminder times and the calls to the backend |
+| `src/lib/reminders.ts` | Reminder times, the test reminder and the calls to the backend |
 | `scripts/sw.template.js` | The service worker: offline storage and notifications |
 
 ## How the numbers are calculated
