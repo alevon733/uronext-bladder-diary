@@ -5,8 +5,8 @@
 export const colors = {
   /** Deep blue, primary: text, main buttons, sleep. */
   primary: "#1E3663",
-  /** Brighter shade of the brand's sand gold #CCA24F. Text on it is always primary. */
-  gold: "#F2C14E",
+  /** The brand's sand gold. Text on it is always primary (5.2:1); white would be unreadable. */
+  gold: "#D1A443",
   /** Drinks and links. */
   drink: "#2A6FB0",
   /** Leaks and delete. */
