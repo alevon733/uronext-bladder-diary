@@ -269,7 +269,7 @@ test("the first screens share one logo size and keep the space above the button"
       const { logo, gap } = await page.evaluate(() => {
         const button = document.querySelector(".push .button")!.getBoundingClientRect();
         const before = document.querySelector(".push")!.previousElementSibling!.getBoundingClientRect();
-        return { logo: document.querySelector("main > .logo")?.getBoundingClientRect().width, gap: button.top - before.bottom };
+        return { logo: document.querySelector(".brand > .logo")?.getBoundingClientRect().width, gap: button.top - before.bottom };
       });
       if (logo) logos.push(logo);
       expect(gap, `${lang} ${path}`).toBeGreaterThanOrEqual(56);
