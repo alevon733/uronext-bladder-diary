@@ -112,8 +112,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const start = Date.now();
     const due = reminderList(settingsRef.current, dateOf(start)).some((r) => r.time === timeOf(start));
     const timer = setTimeout(sync, due ? MINUTE / 2 : 0);
+    return () => clearTimeout(timer);
+  }, [ready, lang]);
+
+  // Also before a language is chosen, because the first screen shows the doctor's name. Deleting everything
+  // clears `lang`, and then the profile is needed again.
+  const shownLang = tr.lang;
+  useEffect(() => {
+    if (!ready || !API_URL) return;
     const controller = new AbortController();
-    fetch(`${API_URL}/v1/doctor?lang=${lang}`, { signal: controller.signal })
+    fetch(`${API_URL}/v1/doctor?lang=${shownLang}`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok && response.status !== 404) return;
         const profile = response.ok ? ((await response.json()) as Doctor) : null;
@@ -121,11 +129,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setDoctor(profile);
       })
       .catch(() => {});
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [ready, lang]);
+    return () => controller.abort();
+  }, [ready, lang, shownLang]);
 
   const store = useMemo<Store>(() => {
     const { t } = tr;

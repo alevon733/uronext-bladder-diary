@@ -173,6 +173,27 @@ for (const lang of LANGS) {
   });
 }
 
+test("the doctor's name stands beside the logo, in English in every language", async ({ page }) => {
+  await openWith(page, { entries: [], settings: { lang: "de", welcomed: false }, now: "2027-01-10T20:00:00+01:00" }, "/welcome");
+  const brand = page.locator(".brand");
+  await expect(brand).toHaveText("UroNext");
+  const top = (await page.getByRole("heading", { level: 1 }).boundingBox())!.y;
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const request = indexedDB.open("uronext-bladder-diary");
+        request.onsuccess = () => {
+          const tx = request.result.transaction("meta", "readwrite");
+          tx.objectStore("meta").put({ name: "Dr. Example", speciality: null, phone: null, email: null, website: null, practices: [], photoUrl: null }, "doctor");
+          tx.oncomplete = () => (request.result.close(), resolve());
+        };
+      }),
+  );
+  await page.reload();
+  await expect(brand).toHaveText("UroNextby Dr. Example");
+  expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y).toBe(top);
+});
+
 test("a word too wide for its title makes it smaller, then runs as one line", async ({ page }) => {
   const russian = { ...finished, settings: { ...finished.settings, lang: "ru" as const } };
   await page.setViewportSize({ width: 320, height: 700 });

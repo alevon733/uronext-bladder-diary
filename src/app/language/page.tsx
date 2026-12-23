@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deviceLang, DICTS, LANG_NAMES } from "@/i18n";
 import { Title } from "@/components/fit";
-import { Icon, Logo } from "@/components/icons";
+import { Brand } from "@/components/Brand";
+import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store";
 import { TitleBar } from "@/components/ui";
 import { LANGS } from "@/lib/types";
@@ -20,7 +21,7 @@ export default function Language() {
 
   return (
     <main className="screen first" lang={lang}>
-      {!settings.welcomed && <Logo />}
+      {!settings.welcomed && <Brand />}
       <div className="stack languages">
         {settings.welcomed ? (
           <TitleBar title={t.title} back="/settings" icon={icon} />

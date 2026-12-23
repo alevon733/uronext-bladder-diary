@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { Title } from "@/components/fit";
-import { Icon, Logo } from "@/components/icons";
+import { Brand } from "@/components/Brand";
+import { Icon } from "@/components/icons";
 import { AlreadyAdded, useInstall } from "@/components/install";
 import { useStore } from "@/components/store";
 
@@ -18,7 +19,7 @@ export default function Welcome() {
 
   return (
     <main className="screen first">
-      <Logo />
+      <Brand />
       <header>
         <Title>{t.welcome.title}</Title>
         <p className="muted">

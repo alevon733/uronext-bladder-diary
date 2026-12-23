@@ -74,4 +74,6 @@ Inter and Literata, both under the SIL Open Font License (`public/fonts/*-LICENS
 
 The PDF uses static copies in `public/fonts/`, cut down to Latin and Cyrillic letters and the signs the report needs. `tests/report.test.ts` fails when a character is missing from them.
 
+`src/app/fonts/literata-italic-by.woff2` holds only the letters b and y of Literata Italic, for "by Dr. …" beside the logo.
+
 The language, check and arrow icons are from Lucide (`public/icons/lucide-LICENSE.txt`). The others were drawn for the app.
