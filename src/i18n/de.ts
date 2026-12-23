@@ -284,7 +284,6 @@ export const de: Dict = {
     deleteConfirmText: "Alle Einträge, Ihr Name und Ihre Einstellungen werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.",
     deleteConfirmYes: "Alles löschen",
     deleteServer: "Die Erinnerungen konnten auf unserem Server nicht ausgeschaltet werden, daher wurde nichts gelöscht. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.",
-    doctor: "Ihre Arztpraxis",
   },
 
   plan: {

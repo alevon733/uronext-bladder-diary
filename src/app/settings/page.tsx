@@ -163,7 +163,6 @@ export default function Settings() {
           </p>
         )}
       </section>
-      <DoctorCard />
       <p className="version">
         <Icon name="code" size={18} />
         <span>
@@ -276,42 +275,5 @@ function TestReminder() {
         </p>
       )}
     </form>
-  );
-}
-
-function DoctorCard() {
-  const { doctor, tr } = useStore();
-  if (!doctor) return null;
-  const phone = (value: string) => (
-    <a className="link" href={`tel:${value.replace(/[^\d+]/g, "")}`}>
-      {value}
-    </a>
-  );
-  return (
-    <section className="card">
-      <Title as="h2" className="serif">{tr.t.settings.doctor}</Title>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: "0.5rem" }}>
-        <strong>{doctor.name}</strong>
-        {doctor.speciality && <span className="muted">{doctor.speciality}</span>}
-        {doctor.phone && phone(doctor.phone)}
-        {doctor.email && (
-          <a className="link" href={`mailto:${doctor.email}`}>
-            {doctor.email}
-          </a>
-        )}
-        {doctor.website && /^https:\/\//.test(doctor.website) && (
-          <a className="link" href={doctor.website} target="_blank" rel="noopener">
-            {doctor.website.replace(/^https:\/\/|\/$/g, "")}
-          </a>
-        )}
-        {doctor.practices.map((practice, i) => (
-          <div key={i} style={{ marginTop: "0.75rem" }}>
-            {practice.name && <strong>{practice.name}</strong>}
-            {practice.address && <p className="muted">{practice.address}</p>}
-            {practice.phone && phone(practice.phone)}
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }

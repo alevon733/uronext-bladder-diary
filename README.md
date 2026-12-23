@@ -2,7 +2,7 @@
 
 A progressive web app for urology patients. They log drinks, urinations, leaks, bedtime and waking time for a few days, then share a PDF with their doctor. It works in the browser and installed on the Home Screen, online and offline, in English, German, Spanish, French, Catalan and Russian.
 
-**Diary entries never leave the device.** They are stored in the browser (IndexedDB) and the PDF is made there too. The [backend](https://github.com/alevon733/uronext-backend) is only used for push reminders and the doctor's contact details, and the app works without it.
+**Diary entries never leave the device.** They are stored in the browser (IndexedDB) and the PDF is made there too. The [backend](https://github.com/alevon733/uronext-backend) is only used for push reminders and the doctor's name, and the app works without it.
 
 ## Run it
 

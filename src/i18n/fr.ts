@@ -284,7 +284,6 @@ export const fr: Dict = {
     deleteConfirmText: "Toutes les notes, votre nom et vos réglages seront effacés de cet appareil. Cette action est définitive.",
     deleteConfirmYes: "Tout supprimer",
     deleteServer: "Les rappels n’ont pas pu être désactivés sur notre serveur, rien n’a donc été supprimé. Vérifiez votre connexion et réessayez.",
-    doctor: "Votre médecin",
   },
 
   plan: {

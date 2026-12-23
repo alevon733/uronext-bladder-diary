@@ -284,7 +284,6 @@ export const es: Dict = {
     deleteConfirmText: "Se eliminarán de este dispositivo todas las anotaciones, su nombre y sus ajustes. No se puede deshacer.",
     deleteConfirmYes: "Borrar todo",
     deleteServer: "No se han podido desactivar los recordatorios en nuestro servidor, así que no se ha borrado nada. Compruebe su conexión e inténtelo de nuevo.",
-    doctor: "Su médico",
   },
 
   plan: {

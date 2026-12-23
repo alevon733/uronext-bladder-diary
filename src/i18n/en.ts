@@ -307,7 +307,6 @@ export const en = {
     deleteConfirmText: "This removes all entries, your name and your settings from this device. It can’t be undone.",
     deleteConfirmYes: "Delete everything",
     deleteServer: "Reminders couldn’t be turned off on our server, so nothing was deleted. Check your connection and try again.",
-    doctor: "Your doctor",
   },
 
   plan: {
