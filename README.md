@@ -2,7 +2,7 @@
 
 A progressive web app for urology patients. They log drinks, urinations, leaks, bedtime and waking time for a few days, then share a PDF with their doctor. It works in the browser and installed on the Home Screen, online and offline, in English, German, Spanish, French, Catalan and Russian.
 
-**Diary entries never leave the device.** They are stored in the browser (IndexedDB) and the PDF is made there too. The [backend](https://github.com/alevon733/uronext-backend) is only used for push reminders and the doctor's contact details, and the app works without it.
+**Diary entries never leave the device.** They are stored in the browser (IndexedDB) and the PDF is made there too. The [backend](https://github.com/alevon733/uronext-backend) is only used for push reminders and the doctor's name, and the app works without it.
 
 ## Run it
 
@@ -73,5 +73,7 @@ Chrome on Android shows three pictures of the app when it asks to install it. Th
 Inter and Literata, both under the SIL Open Font License (`public/fonts/*-LICENSE.txt`).
 
 The PDF uses static copies in `public/fonts/`, cut down to Latin and Cyrillic letters and the signs the report needs. `tests/report.test.ts` fails when a character is missing from them.
+
+`src/app/fonts/literata-italic-by.woff2` holds only the letters b and y of Literata Italic, for "by Dr. …" beside the logo.
 
 The language, check and arrow icons are from Lucide (`public/icons/lucide-LICENSE.txt`). The others were drawn for the app.

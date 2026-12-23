@@ -40,7 +40,13 @@ a { color: var(--color-drink); }
 .screen { --gap: 1.25rem; --between-groups: 2rem; }
 .screen.first { --gap: 1.75rem; --between-groups: clamp(3.5rem, 7.5dvh, 4rem); }
 .logo { display: block; }
-.screen > .logo { margin-bottom: calc(var(--between-groups) - var(--gap)); }
+/* Real italic letters, for the word "by" only */
+@font-face { font-family: "Literata by"; src: url("./fonts/literata-italic-by.woff2") format("woff2"); font-style: italic; font-weight: 500; font-display: swap; }
+.brand { display: flex; align-items: center; gap: 1rem; margin-bottom: calc(var(--between-groups) - var(--gap)); font-family: var(--font-heading); overflow-wrap: break-word; }
+.brand > div { flex: 1; display: flex; flex-direction: column; gap: 0.1875rem; min-width: 0; }
+.brand-name { font-size: clamp(1.75rem, 9.4vw, 2.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.brand-by { font-size: clamp(1rem, 4.8vw, 1.125rem); font-weight: 500; line-height: 1.2; }
+.brand-by i { font-family: "Literata by", var(--font-heading); }
 .push { margin-top: auto; }
 div.push { padding-top: calc(var(--between-groups) - var(--gap)); }
 .stack { display: flex; flex-direction: column; gap: 0.75rem; }

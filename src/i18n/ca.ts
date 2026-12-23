@@ -284,7 +284,6 @@ export const ca: Dict = {
     deleteConfirmText: "S’eliminaran d’aquest dispositiu totes les anotacions, el vostre nom i els ajustos. No es pot desfer.",
     deleteConfirmYes: "Esborra-ho tot",
     deleteServer: "No s’han pogut desactivar els recordatoris al nostre servidor i no s’ha esborrat res. Comproveu la connexió i torneu-ho a provar.",
-    doctor: "El vostre metge",
   },
 
   plan: {
