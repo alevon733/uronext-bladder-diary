@@ -6,7 +6,14 @@ const PUSH_CACHE = "uronext-push";
 const PUSH_STATE = "/push-state.json";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.map((url) => store(cache, url)))));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => Promise.all(FILES.map((url) => store(cache, url))))
+      // Take over at once. Without this the browser waits until every tab with the app is closed, and refreshing
+      // the page keeps showing the old version. Open screens stay as they are until they are loaded again.
+      .then(() => self.skipWaiting()),
+  );
 });
 
 async function store(cache, url) {
@@ -16,19 +23,14 @@ async function store(cache, url) {
   await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
 }
 
-// An open screen keeps the version it started with. The new one waits for the next start, or for the Update button.
-self.addEventListener("message", (event) => {
-  if (event.data === "update") self.skipWaiting();
-});
-
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
       .then((keys) => {
         const older = keys.filter((k) => k.startsWith("uronext-app-") && k !== CACHE);
-        // The previous version stays, because another tab may still show it.
-        return Promise.all(older.slice(0, -1).map((k) => caches.delete(k)));
+        // The two versions before this one stay, because an open screen may still need their files.
+        return Promise.all(older.slice(0, -2).map((k) => caches.delete(k)));
       })
       .then(() => self.clients.claim()),
   );
