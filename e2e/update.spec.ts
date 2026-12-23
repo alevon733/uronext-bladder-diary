@@ -38,7 +38,13 @@ const notice = (page: Page) => page.getByText("New version available");
 /** What happens when a phone brings the app back to the front. */
 const comeBack = (page: Page) => page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
 const stored = (page: Page) => page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-const waiting = (page: Page) => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting);
+/** Is the next version stored and in charge? */
+const tookOver = (page: Page) =>
+  page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const busy = registration?.installing ?? registration?.waiting ?? registration?.active?.state !== "activated";
+    return !busy && (await caches.keys()).includes("uronext-app-next");
+  });
 
 test("the Update button brings the new version and keeps the diary", async ({ page, site }) => {
   await openWith(page, diary, "/settings");
@@ -65,12 +71,12 @@ test("a new version doesn't disturb an open entry, also not from another tab", a
 
   site.release();
   await comeBack(page);
-  await expect.poll(() => waiting(page)).toBe(true);
+  await expect.poll(() => tookOver(page)).toBe(true);
   await expect(notice(page)).toHaveCount(0);
 
+  // A newly opened tab has the new version at once.
   const other = await context.newPage();
   await other.goto("/settings");
-  await other.getByRole("button", { name: "Update" }).click();
   await expect(shown(other)).toContainText(NEXT);
 
   await expect(page.getByLabel("Amount in ml")).toHaveValue("123");
@@ -81,4 +87,16 @@ test("a new version doesn't disturb an open entry, also not from another tab", a
   await expect(shown(page)).toContainText(version);
   await page.getByRole("button", { name: "Update" }).click();
   await expect(shown(page)).toContainText(NEXT);
+});
+
+test("refreshing the page brings the new version, on every screen and with other tabs open", async ({ page, context, site }) => {
+  await openWith(page, diary, "/settings");
+  await stored(page);
+  const other = await context.newPage();
+  await other.goto("/language");
+  site.release();
+  await expect(async () => {
+    await page.reload();
+    await expect(shown(page)).toContainText(NEXT, { timeout: 1000 });
+  }).toPass();
 });

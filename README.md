@@ -58,7 +58,7 @@ Raise `version` and set `releaseDate` in `package.json` with every change to the
 
 Patients see the version at the bottom of Settings, with the first 6 digits of the commit it was built from and the release date. The build takes the commit from `BUILD_COMMIT`, or else from the Git folder.
 
-A new version is downloaded in the background when the app is opened, or comes back to the front, with a connection. It is used from the next start, or at once when the patient taps Update in the notice above the navigation bar (`src/components/update.tsx`). The notice is left out of the entry forms, so nothing typed is lost.
+A new version is downloaded in the background when the app is opened, or comes back to the front, with a connection. It is used the next time the page is loaded, or at once when the patient taps Update in the notice above the navigation bar (`src/components/update.tsx`). The notice is left out of the entry forms, so nothing typed is lost.
 
 ## When the app is already installed
 
